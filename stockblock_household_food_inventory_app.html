@@ -1,0 +1,3277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockBlock — Household Food Inventory App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       SHARED STYLES.CSS — STOCKBLOCK EDITORIAL DESIGN SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-canvas: #f7f6f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede6;
+      --bg-accent-soft: #e6efe9;
+      --ink-primary: #141615;
+      --ink-secondary: #4a4f4c;
+      --ink-muted: #6e7570;
+      --ink-inverse: #f7f6f2;
+      --accent-primary: #1c5d3f;
+      --accent-primary-hover: #14462f;
+      --accent-warm: #9e5624;
+      --border-hairline: #dedad0;
+      --border-strong: #c7c1b4;
+      --focus-ring: #1c5d3f;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+
+      --container-max: 1200px;
+      --header-height: 72px;
+      --transition-fast: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-smooth: 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      overflow-x: hidden;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: var(--space-4);
+      padding-right: var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-left: var(--space-6);
+        padding-right: var(--space-6);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-left: var(--space-8);
+        padding-right: var(--space-8);
+      }
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & NAVIGATION
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: rgba(247, 246, 242, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      letter-spacing: -0.02em;
+      padding: var(--space-2) var(--space-1);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    @media (min-width: 900px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--ink-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .nav-link.is-active {
+      color: var(--ink-primary);
+      font-weight: 600;
+      background-color: var(--bg-subtle);
+    }
+
+    .nav-link.is-active::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: 3px;
+      height: 2px;
+      background-color: var(--accent-primary);
+      border-radius: var(--radius-pill);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .header-cta {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .header-cta {
+        display: inline-flex;
+      }
+    }
+
+    .menu-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .menu-toggle-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    @media (min-width: 900px) {
+      .menu-toggle-btn {
+        display: none;
+      }
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 190;
+      background-color: rgba(20, 22, 21, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-fast), visibility var(--transition-fast);
+    }
+
+    .mobile-drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 200;
+      width: min(86vw, 360px);
+      background-color: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(100%);
+      transition: transform var(--transition-smooth);
+      overflow-y: auto;
+    }
+
+    .mobile-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .drawer-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+    }
+
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+    }
+
+    .drawer-link:hover,
+    .drawer-link.is-active {
+      color: var(--ink-primary);
+      background-color: var(--bg-subtle);
+      border-color: var(--border-hairline);
+      font-weight: 600;
+    }
+
+    .drawer-footer {
+      margin-top: var(--space-8);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY & BUTTONS
+       ========================================================================== */
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: var(--space-3);
+    }
+
+    .display-title {
+      margin: 0 0 var(--space-5);
+      font-size: clamp(2rem, 4.5vw, 3.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .page-title {
+      margin: 0 0 var(--space-4);
+      font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+
+    .section-title {
+      margin: 0 0 var(--space-3);
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .subsection-title {
+      margin: 0 0 var(--space-3);
+      font-size: 1.2rem;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      font-weight: 650;
+    }
+
+    .lead-copy {
+      margin: 0;
+      font-size: clamp(1.02rem, 1.45vw, 1.1875rem);
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 66ch;
+    }
+
+    .body-copy {
+      margin: 0 0 var(--space-4);
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .body-copy:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-pill);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: var(--ink-inverse);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-secondary);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+    }
+
+    /* ==========================================================================
+       SECTIONS, CARDS & DIVIDERS
+       ========================================================================== */
+    .page-section {
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-12);
+    }
+
+    @media (min-width: 768px) {
+      .page-section {
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-16);
+      }
+    }
+
+    .section-border-top {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .page-header-band {
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-10);
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+    }
+
+    .card-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* ==========================================================================
+       HERO & METADATA STRIP (INDEX)
+       ========================================================================== */
+    .hero-section {
+      padding-top: var(--space-10);
+      padding-bottom: var(--space-12);
+    }
+
+    @media (min-width: 768px) {
+      .hero-section {
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-16);
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: var(--space-10);
+      }
+    }
+
+    .metadata-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-top: var(--space-10);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    @media (min-width: 640px) {
+      .metadata-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .meta-item-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: var(--space-1);
+    }
+
+    .meta-item-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       LABELED DIAGRAM / VISUAL PLACEHOLDER BLOCKS
+       ========================================================================== */
+    .diagram-slot {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .diagram-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .diagram-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-1) var(--space-3);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--accent-primary);
+    }
+
+    .diagram-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--ink-primary);
+    }
+
+    .diagram-canvas {
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-4);
+    }
+
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Mini structural schemas inside visual slots */
+    .schema-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    @media (min-width: 520px) {
+      .schema-row.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .schema-row.three-col {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .schema-node {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+    }
+
+    .schema-node-head {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: var(--space-1);
+    }
+
+    .schema-node-body {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       METRIC & CONTRAST ELEMENTS
+       ========================================================================== */
+    .stat-metric {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--accent-primary);
+      line-height: 1.15;
+      margin-bottom: var(--space-2);
+    }
+
+    .stat-metric.warm {
+      color: var(--accent-warm);
+    }
+
+    .callout-banner {
+      background-color: var(--bg-accent-soft);
+      border: 1px solid #c3d8ca;
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .callout-banner {
+        padding: var(--space-8);
+      }
+    }
+
+    .quote-callout {
+      border-left: 4px solid var(--accent-primary);
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-5) var(--space-6);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       HORIZONTAL SLIDER COMPONENT
+       ========================================================================== */
+    .slider-wrapper {
+      position: relative;
+      margin-top: var(--space-6);
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .slider-btn-group {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .slider-track {
+      display: flex;
+      gap: var(--space-4);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding-bottom: var(--space-3);
+      scrollbar-width: thin;
+    }
+
+    .slide-card {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 640px) {
+      .slide-card {
+        flex: 0 0 calc(50% - var(--space-2));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .slide-card {
+        flex: 0 0 calc(33.333% - var(--space-3));
+      }
+    }
+
+    .slide-index {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: var(--space-2);
+    }
+
+    /* ==========================================================================
+       INTERACTIVE CONTROLS (SYSTEM & FLOW)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .filter-pill.is-selected {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--ink-inverse);
+    }
+
+    .inventory-item-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .badge-fresh {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .badge-soon {
+      background-color: #faece2;
+      color: var(--accent-warm);
+    }
+
+    .stepper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+    }
+
+    .step-tab {
+      flex: 1 1 160px;
+      min-height: 44px;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .step-tab.is-active {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-accent-soft);
+    }
+
+    .step-tab-num {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-primary);
+    }
+
+    .step-tab-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .supporting-flow-card {
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+    }
+
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .check-list li {
+      position: relative;
+      padding-left: var(--space-6);
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .check-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.45em;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       WORKING APP CONTROLS, FORMS, SCANNER BLOCK & SHOPPING LIST
+       ========================================================================== */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .search-input,
+    .field-input,
+    .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 380px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .field-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .field-grid.three-col {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: var(--space-1);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .card-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-1) var(--space-3);
+      font-size: 0.8125rem;
+    }
+
+    .btn-ghost-danger {
+      background-color: transparent;
+      border-color: #dfb4a2;
+      color: var(--accent-warm);
+    }
+
+    .btn-ghost-danger:hover {
+      background-color: #faece2;
+    }
+
+    .scanner-console {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+
+    .scanner-beam-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-accent-soft);
+      border: 1px solid #c3d8ca;
+      margin-bottom: var(--space-5);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .scanner-beam-bar.is-alert {
+      background-color: #faece2;
+      border-color: #e5b899;
+      color: var(--accent-warm);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-5);
+    }
+
+    .zone-selector-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+    }
+
+    .zone-radio-btn {
+      min-height: 44px;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .zone-radio-btn.is-picked {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--ink-inverse);
+    }
+
+    .temp-sensor-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+    }
+
+    .temp-sensor-card.is-warning {
+      border-color: var(--accent-warm);
+      background-color: #fffaf6;
+    }
+
+    .shopping-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+    }
+
+    .shopping-row.is-checked {
+      opacity: 0.65;
+      background-color: var(--bg-subtle);
+    }
+
+    .camera-scan-box {
+      margin-bottom: var(--space-5);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+    }
+
+    .camera-video-frame {
+      position: relative;
+      width: 100%;
+      max-height: 260px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: #141615;
+      margin-top: var(--space-3);
+    }
+
+    .camera-video-frame video {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-reticle {
+      position: absolute;
+      inset: 18% 12%;
+      border: 2px solid #8ad4ad;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 0 0 9999px rgba(20, 22, 21, 0.35);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      padding-top: var(--space-12);
+      padding-bottom: var(--space-10);
+      margin-top: var(--space-12);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      padding-bottom: var(--space-8);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    @media (min-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1.5fr 1fr;
+      }
+    }
+
+    .footer-nav-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-3) 0 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2) var(--space-6);
+    }
+
+    .footer-nav-link {
+      display: inline-block;
+      padding: var(--space-1) 0;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .footer-nav-link:hover {
+      color: var(--ink-primary);
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      padding-top: var(--space-6);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-4);
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       SCROLL REVEAL ANIMATION ([data-reveal])
+       ========================================================================== */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity var(--transition-smooth), transform var(--transition-smooth);
+    }
+
+    [data-reveal].is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .mobile-drawer,
+      .mobile-drawer-backdrop,
+      .btn,
+      .slider-track {
+        transition: none;
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY HEADER & SHARED NAVIGATION
+       ======================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="#/index.html" data-route="index.html" class="brand-mark" aria-label="StockBlock Home">
+        <!-- Geometric SVG Brand Mark: Nested inventory block + scan indicator -->
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="8" fill="#1C5D3F" />
+          <rect x="9" y="9" width="11" height="11" rx="2.5" stroke="#F7F6F2" stroke-width="2.2" />
+          <rect x="16" y="16" width="11" height="11" rx="2.5" fill="#F7F6F2" />
+          <circle cx="24.5" cy="11.5" r="2.5" fill="#E6EFE9" />
+        </svg>
+        <span>StockBlock</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#/index.html" data-route="index.html" class="nav-link">Inventory</a>
+        <a href="#/how-it-works.html" data-route="how-it-works.html" class="nav-link">Block Scanner</a>
+        <a href="#/system.html" data-route="system.html" class="nav-link">Alerts &amp; Temp</a>
+        <a href="#/flow.html" data-route="flow.html" class="nav-link">Shopping &amp; Flows</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#/how-it-works.html" data-route="how-it-works.html" class="btn btn-primary header-cta">Scan Item</a>
+        <button
+          type="button"
+          class="menu-toggle-btn"
+          id="mobileMenuToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer & Backdrop -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" tabindex="-1" aria-hidden="true"></div>
+  <aside
+    class="mobile-drawer"
+    id="mobileDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mobile Navigation"
+  >
+    <div>
+      <div class="drawer-header">
+        <a href="#/index.html" data-route="index.html" class="brand-mark">
+          <svg class="brand-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="#1C5D3F" />
+            <rect x="9" y="9" width="11" height="11" rx="2.5" stroke="#F7F6F2" stroke-width="2.2" />
+            <rect x="16" y="16" width="11" height="11" rx="2.5" fill="#F7F6F2" />
+            <circle cx="24.5" cy="11.5" r="2.5" fill="#E6EFE9" />
+          </svg>
+          <span>StockBlock</span>
+        </a>
+        <button
+          type="button"
+          class="drawer-close-btn"
+          id="mobileDrawerClose"
+          aria-label="Close navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="drawer-nav" aria-label="Mobile Menu Links">
+        <a href="#/index.html" data-route="index.html" class="drawer-link">
+          <span>Inventory Dashboard</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="#/how-it-works.html" data-route="how-it-works.html" class="drawer-link">
+          <span>Block Scanner &amp; Add</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="#/system.html" data-route="system.html" class="drawer-link">
+          <span>Smart Alerts &amp; Intelligence</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="#/flow.html" data-route="flow.html" class="drawer-link">
+          <span>Shopping &amp; Flows</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="drawer-footer">
+      <a href="#/how-it-works.html" data-route="how-it-works.html" class="btn btn-primary" style="width: 100%;">
+        Open Block Scanner
+      </a>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       DYNAMIC ROUTE VIEW CONTAINER
+       Renders live Inventory Dashboard, Block Scanner, Alerts & Temp, Shopping
+       ======================================================================== -->
+  <main id="appRoot" tabindex="-1"></main>
+
+  <!-- ========================================================================
+       SHARED FOOTER
+       ======================================================================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#/index.html" data-route="index.html" class="brand-mark" style="padding-left: 0;">
+            <svg class="brand-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="8" fill="#1C5D3F" />
+              <rect x="9" y="9" width="11" height="11" rx="2.5" stroke="#F7F6F2" stroke-width="2.2" />
+              <rect x="16" y="16" width="11" height="11" rx="2.5" fill="#F7F6F2" />
+              <circle cx="24.5" cy="11.5" r="2.5" fill="#E6EFE9" />
+            </svg>
+            <span>StockBlock</span>
+          </a>
+          <p class="body-copy" style="margin-top: var(--space-3); max-width: 48ch;">
+            Connected household food inventory workspace linking countertop put-away scans, live fridge/freezer/pantry stock, smart alerts, and shopping lists.
+          </p>
+        </div>
+
+        <div>
+          <div class="meta-item-label">Workspace Views</div>
+          <ul class="footer-nav-list">
+            <li><a href="#/index.html" data-route="index.html" class="footer-nav-link">Inventory Dashboard</a></li>
+            <li><a href="#/how-it-works.html" data-route="how-it-works.html" class="footer-nav-link">Block Scanner &amp; Add</a></li>
+            <li><a href="#/system.html" data-route="system.html" class="footer-nav-link">Alerts &amp; Intelligence</a></li>
+            <li><a href="#/flow.html" data-route="flow.html" class="footer-nav-link">Shopping &amp; Flows</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>StockBlock Household Inventory &middot; Persisted Locally</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="resetDemoStateBtn">Reset Sample Household Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       SHARED SCRIPT.JS — STATE STORE, ROUTER & INTERACTIVE MODULES
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "stockblock_household_state_v1";
+
+      const DEFAULT_INVENTORY = [
+        {
+          id: "itm-milk",
+          name: "Organic Whole Milk (1 gal)",
+          barcode: "036632071429",
+          zone: "Fridge",
+          qty: 1,
+          minQty: 1,
+          daysLeft: 2,
+          unitPrice: 4.80,
+          couponSave: 1.00
+        },
+        {
+          id: "itm-spinach",
+          name: "Baby Spinach Clamshell",
+          barcode: "033383651024",
+          zone: "Fridge",
+          qty: 1,
+          minQty: 1,
+          daysLeft: 1,
+          unitPrice: 3.90,
+          couponSave: 0.75
+        },
+        {
+          id: "itm-yogurt",
+          name: "Plain Greek Yogurt (32 oz)",
+          barcode: "894700010045",
+          zone: "Fridge",
+          qty: 2,
+          minQty: 1,
+          daysLeft: 9,
+          unitPrice: 5.50,
+          couponSave: 0
+        },
+        {
+          id: "itm-berries",
+          name: "Frozen Mixed Berries",
+          barcode: "072368411208",
+          zone: "Freezer",
+          qty: 1,
+          minQty: 1,
+          daysLeft: 85,
+          unitPrice: 6.20,
+          couponSave: 1.25
+        },
+        {
+          id: "itm-chicken",
+          name: "Boneless Chicken Breasts",
+          barcode: "041331092817",
+          zone: "Freezer",
+          qty: 2,
+          minQty: 1,
+          daysLeft: 60,
+          unitPrice: 11.40,
+          couponSave: 0
+        },
+        {
+          id: "itm-oats",
+          name: "Old-Fashioned Rolled Oats",
+          barcode: "030000310125",
+          zone: "Pantry",
+          qty: 0,
+          minQty: 1,
+          daysLeft: 140,
+          unitPrice: 4.40,
+          couponSave: 1.00
+        },
+        {
+          id: "itm-tomatoes",
+          name: "Crushed Tomatoes (28 oz)",
+          barcode: "027000381921",
+          zone: "Pantry",
+          qty: 3,
+          minQty: 2,
+          daysLeft: 240,
+          unitPrice: 2.30,
+          couponSave: 0.50
+        },
+        {
+          id: "itm-rice",
+          name: "Jasmine Rice (5 lb)",
+          barcode: "074884201190",
+          zone: "Pantry",
+          qty: 1,
+          minQty: 1,
+          daysLeft: 300,
+          unitPrice: 8.90,
+          couponSave: 0
+        }
+      ];
+
+      const PRESET_SCANS = [
+        { name: "Free-Range Eggs (12 ct)", barcode: "071430019284", zone: "Fridge", qty: 1, daysLeft: 14, unitPrice: 4.60, couponSave: 0.75 },
+        { name: "Cheddar Block (8 oz)", barcode: "021000658912", zone: "Fridge", qty: 1, daysLeft: 21, unitPrice: 4.20, couponSave: 0 },
+        { name: "Frozen Peas (16 oz)", barcode: "041220773190", zone: "Freezer", qty: 1, daysLeft: 120, unitPrice: 2.80, couponSave: 0.50 },
+        { name: "Olive Oil (750 ml)", barcode: "089142100492", zone: "Pantry", qty: 1, daysLeft: 365, unitPrice: 12.50, couponSave: 2.00 }
+      ];
+
+      function createDefaultState() {
+        return {
+          inventory: DEFAULT_INVENTORY.map(function (d) { return Object.assign({}, d); }),
+          consumedCount: 6,
+          discardedValue: 9.40,
+          savedValue: 18.60,
+          lastScanStatus: "Ready at counter — scan an item or pick a preset to log to Fridge, Freezer, or Pantry.",
+          lastScanIsAlert: false,
+          appliances: {
+            fridgeTempF: 37,
+            fridgeNominalF: 37,
+            fridgeAlert: false,
+            freezerTempF: 0,
+            freezerNominalF: 0,
+            freezerAlert: false
+          },
+          shoppingList: [
+            { id: "sh-1", name: "Old-Fashioned Rolled Oats", zone: "Pantry", price: 4.40, coupon: 1.00, checked: false, source: "Low Stock" },
+            { id: "sh-2", name: "Organic Whole Milk (1 gal)", zone: "Fridge", price: 4.80, coupon: 1.00, checked: false, source: "Expiring Soon" }
+          ],
+          appliedCoupons: [],
+          activeFlowStep: 0,
+          sliderOffset: 0
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const base = createDefaultState();
+          return Object.assign({}, base, parsed, {
+            appliances: Object.assign({}, base.appliances, parsed.appliances || {})
+          });
+        } catch (_) {
+          return createDefaultState();
+        }
+      }
+
+      let appState = loadState();
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (_) {
+          // Ignore storage quota or private mode issues
+        }
+      }
+
+      function getItemStatus(item) {
+        if (item.qty <= 0) return "low";
+        if (item.daysLeft <= 3) return "expiring";
+        return "fresh";
+      }
+
+      function computeMetrics() {
+        let totalUnits = 0;
+        let activeValue = 0;
+        let expiringSoonCount = 0;
+        let lowStockCount = 0;
+
+        appState.inventory.forEach(function (item) {
+          totalUnits += item.qty;
+          activeValue += item.qty * item.unitPrice;
+          const st = getItemStatus(item);
+          if (st === "expiring" && item.qty > 0) expiringSoonCount += 1;
+          if (st === "low") lowStockCount += 1;
+        });
+
+        const couponTotal = appState.appliedCoupons.reduce(function (sum, c) {
+          return sum + c.amount;
+        }, 0);
+
+        return {
+          totalUnits: totalUnits,
+          activeValue: activeValue,
+          expiringSoonCount: expiringSoonCount,
+          lowStockCount: lowStockCount,
+          discardedValue: appState.discardedValue,
+          savedValue: appState.savedValue + couponTotal
+        };
+      }
+
+      /* ----------------------------------------------------------------------
+         1. VIEW TEMPLATES FOR THE 4 WORKSPACE ROUTES
+         ---------------------------------------------------------------------- */
+      const VIEWS = {
+        "index.html": {
+          title: "StockBlock — Live Household Inventory Dashboard",
+          render: function () {
+            const m = computeMetrics();
+            return `
+              <section class="hero-section">
+                <div class="container">
+                  <div class="toolbar-row">
+                    <div>
+                      <span class="eyebrow">LIVE HOUSEHOLD STOCK &middot; FRIDGE, FREEZER &amp; PANTRY</span>
+                      <h1 class="page-title" style="margin-bottom: var(--space-2);">Household Inventory Dashboard</h1>
+                      <p class="lead-copy">
+                        Track quantities, expiry windows, and item value across storage zones—updated live from the StockBlock counter scanner.
+                      </p>
+                    </div>
+                    <div class="btn-group" style="margin-top: 0;">
+                      <a href="#/how-it-works.html" data-route="how-it-works.html" class="btn btn-primary">+ Scan at Block</a>
+                      <a href="#/flow.html" data-route="flow.html" class="btn btn-secondary">Shopping List (${appState.shoppingList.filter(function (i) { return !i.checked; }).length})</a>
+                    </div>
+                  </div>
+
+                  <div class="grid-4" data-reveal>
+                    <article class="card">
+                      <div class="meta-item-label">Active Stock Value</div>
+                      <div class="stat-metric">$${m.activeValue.toFixed(2)}</div>
+                      <p class="body-copy" style="font-size: 0.875rem;">${m.totalUnits} total units across ${appState.inventory.length} tracked staples.</p>
+                    </article>
+
+                    <article class="card">
+                      <div class="meta-item-label">Expiring Within 3 Days</div>
+                      <div class="stat-metric warm">${m.expiringSoonCount} items</div>
+                      <p class="body-copy" style="font-size: 0.875rem;">Prioritized for meals before spoilage occurs.</p>
+                    </article>
+
+                    <article class="card">
+                      <div class="meta-item-label">Low / Out of Stock</div>
+                      <div class="stat-metric">${m.lowStockCount} items</div>
+                      <p class="body-copy" style="font-size: 0.875rem;">Ready to send into your smart shopping list.</p>
+                    </article>
+
+                    <article class="card">
+                      <div class="meta-item-label">Waste Avoided &amp; Deals Saved</div>
+                      <div class="stat-metric">$${m.savedValue.toFixed(2)}</div>
+                      <p class="body-copy" style="font-size: 0.875rem;">Logged waste discarded: $${m.discardedValue.toFixed(2)}.</p>
+                    </article>
+                  </div>
+                </div>
+              </section>
+
+              <section class="page-section section-border-top" style="padding-top: var(--space-8);">
+                <div class="container">
+                  <div class="toolbar-row">
+                    <div class="filter-bar" role="group" aria-label="Filter by storage zone" id="zoneFilterBar" style="margin-bottom: 0;">
+                      <button type="button" class="filter-pill is-selected" data-zone="All">All Zones</button>
+                      <button type="button" class="filter-pill" data-zone="Fridge">Fridge</button>
+                      <button type="button" class="filter-pill" data-zone="Freezer">Freezer</button>
+                      <button type="button" class="filter-pill" data-zone="Pantry">Pantry</button>
+                    </div>
+
+                    <div class="search-input-wrap">
+                      <label for="inventorySearchInput" class="sr-only">Search inventory items</label>
+                      <input
+                        type="search"
+                        id="inventorySearchInput"
+                        class="search-input"
+                        placeholder="Search item or barcode..."
+                      />
+                    </div>
+                  </div>
+
+                  <div class="filter-bar" role="group" aria-label="Filter by item status" id="statusFilterBar">
+                    <button type="button" class="filter-pill is-selected" data-status="all">All Status</button>
+                    <button type="button" class="filter-pill" data-status="expiring">Expiring Soon</button>
+                    <button type="button" class="filter-pill" data-status="low">Low Stock</button>
+                    <button type="button" class="filter-pill" data-status="fresh">Fresh</button>
+                  </div>
+
+                  <div class="grid-3" id="liveInventoryGrid"></div>
+                </div>
+              </section>
+            `;
+          }
+        },
+
+        "how-it-works.html": {
+          title: "StockBlock — Physical Block Scanner & Quick-Add",
+          render: function () {
+            const scanClass = appState.lastScanIsAlert ? "scanner-beam-bar is-alert" : "scanner-beam-bar";
+            return `
+              <section class="page-header-band">
+                <div class="container">
+                  <span class="eyebrow">PHYSICAL BLOCK SIMULATOR &middot; POINT OF PUT-AWAY</span>
+                  <h1 class="page-title">StockBlock Counter Scanner &amp; Quick-Add</h1>
+                  <p class="lead-copy">
+                    Simulate scanning groceries at the counter block as you unpack them—assigning Fridge, Freezer, or Pantry, quantity, expiry days, and price with instant inventory sync.
+                  </p>
+                </div>
+              </section>
+
+              <section class="page-section">
+                <div class="container">
+                  <div class="grid-2" data-reveal>
+                    <div class="scanner-console">
+                      <div class="${scanClass}" id="scannerStatusBanner" role="status" aria-live="polite">
+                        <span>${appState.lastScanStatus}</span>
+                        <span class="badge">LIVE SYNC</span>
+                      </div>
+
+                      <div class="meta-item-label" style="margin-bottom: var(--space-2);">Quick Sample Barcode Presets</div>
+                      <div class="preset-chips" id="presetChipsGroup">
+                        ${PRESET_SCANS.map(function (p, idx) {
+                          return `<button type="button" class="btn btn-secondary btn-sm" data-preset-idx="${idx}">${p.name} (${p.zone})</button>`;
+                        }).join("")}
+                      </div>
+
+                      <div class="camera-scan-box" id="phoneBarcodeScannerBox">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                          <div>
+                            <div class="meta-item-label" style="margin: 0; color: var(--accent-primary);">Phone Camera Barcode Scanner</div>
+                            <p class="body-copy" style="font-size: 0.85rem; margin-top: 2px;">
+                              Use your phone camera or upload a barcode photo to auto-fill UPC &amp; item details.
+                            </p>
+                          </div>
+                          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="startCameraScanBtn">Start Camera</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="stopCameraScanBtn" disabled>Stop Camera</button>
+                            <label class="btn btn-secondary btn-sm" style="cursor: pointer; margin: 0;">
+                              Upload Barcode Photo
+                              <input type="file" id="barcodePhotoInput" accept="image/*" capture="environment" style="display: none;" />
+                            </label>
+                          </div>
+                        </div>
+
+                        <div id="cameraScannerReadout" style="margin-top: var(--space-2); font-size: 0.84rem; color: var(--ink-secondary);">
+                          Camera idle. Supports rear phone camera (<code>environment</code>) when permitted.
+                        </div>
+
+                        <div class="camera-video-frame" id="cameraPreviewWrap" hidden>
+                          <video id="barcodeCameraVideo" playsinline muted autoplay></video>
+                          <div class="camera-reticle" aria-hidden="true"></div>
+                        </div>
+                      </div>
+
+                      <form id="blockScannerForm">
+                        <div class="field-grid two-col" style="margin-bottom: var(--space-4);">
+                          <div>
+                            <label class="field-label" for="scanItemName">Item Name</label>
+                            <input type="text" id="scanItemName" class="field-input" placeholder="e.g., Almond Milk (64 oz)" required />
+                          </div>
+                          <div>
+                            <label class="field-label" for="scanBarcode">Barcode / UPC</label>
+                            <div style="display: flex; gap: 8px;">
+                              <input type="text" id="scanBarcode" class="field-input" placeholder="e.g., 036632088192" />
+                              <button type="button" class="btn btn-secondary btn-sm" id="lookupBarcodeBtn" title="Look up or match barcode">Match</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style="margin-bottom: var(--space-4);">
+                          <span class="field-label">Storage Zone (Tap Zone on Block)</span>
+                          <div class="zone-selector-group" id="zoneSelectorGroup" role="group" aria-label="Pick storage zone">
+                            <button type="button" class="zone-radio-btn is-picked" data-pick-zone="Fridge">Fridge</button>
+                            <button type="button" class="zone-radio-btn" data-pick-zone="Freezer">Freezer</button>
+                            <button type="button" class="zone-radio-btn" data-pick-zone="Pantry">Pantry</button>
+                          </div>
+                        </div>
+
+                        <div class="field-grid three-col" style="margin-bottom: var(--space-5);">
+                          <div>
+                            <label class="field-label" for="scanQty">Quantity</label>
+                            <input type="number" id="scanQty" class="field-input" min="1" max="50" value="1" required />
+                          </div>
+                          <div>
+                            <label class="field-label" for="scanDays">Days to Expire</label>
+                            <input type="number" id="scanDays" class="field-input" min="1" max="730" value="7" required />
+                          </div>
+                          <div>
+                            <label class="field-label" for="scanPrice">Unit Price ($)</label>
+                            <input type="number" id="scanPrice" class="field-input" min="0" max="500" step="0.05" value="4.50" required />
+                          </div>
+                        </div>
+
+                        <div class="btn-group" style="margin-top: 0;">
+                          <button type="submit" class="btn btn-primary">Simulate Block Scan &amp; Sync</button>
+                          <a href="#/index.html" data-route="index.html" class="btn btn-secondary">View in Dashboard &rarr;</a>
+                        </div>
+                      </form>
+                    </div>
+
+                    <div class="card-subtle" style="display: flex; flex-direction: column; justify-content: space-between;">
+                      <div>
+                        <span class="eyebrow">Recent Counter Scans</span>
+                        <h2 class="subsection-title">Current Stock Across Zones</h2>
+                        <p class="body-copy">
+                          Every scan merges matching items in the same zone or adds a new tracked entry immediately.
+                        </p>
+                        <div id="recentZoneSummary" style="display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4);"></div>
+                      </div>
+
+                      <div class="quote-callout" style="margin-top: var(--space-6);">
+                        Scan at the counter while unpacking &rarr; Zone &amp; expiry set &rarr; Inventory &amp; shopping list update automatically.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            `;
+          }
+        },
+
+        "system.html": {
+          title: "StockBlock — Smart Alerts & Supporting Intelligence",
+          render: function () {
+            const app = appState.appliances;
+            const fridgeWarn = app.fridgeTempF > 40 || app.fridgeAlert;
+            const freezerWarn = app.freezerTempF > 5 || app.freezerAlert;
+            return `
+              <section class="page-header-band">
+                <div class="container">
+                  <span class="eyebrow">CONTEXT-AWARE ALERTS &middot; APPLIANCE &amp; DEAL INTELLIGENCE</span>
+                  <h1 class="page-title">Smart Alerts &amp; Supporting Intelligence</h1>
+                  <p class="lead-copy">
+                    Actionable signals triggered by live inventory state—expiring items, low-stock staples, matching store deals, and fridge/freezer temperature monitoring.
+                  </p>
+                </div>
+              </section>
+
+              <section class="page-section">
+                <div class="container">
+                  <span class="eyebrow" data-reveal>Live Smart Alerts</span>
+                  <h2 class="section-title" data-reveal>Attention-respecting household alerts</h2>
+                  <div id="dynamicAlertsList" class="grid-3" style="margin-bottom: var(--space-10);"></div>
+
+                  <span class="eyebrow" data-reveal>Appliance Temperature Monitoring</span>
+                  <h2 class="section-title" data-reveal>Fridge &amp; freezer thermal check</h2>
+                  <p class="lead-copy" data-reveal style="margin-bottom: var(--space-6);">
+                    Toggle a simulated door-ajar or cooling drift event below to test how StockBlock flags spoilage risks.
+                  </p>
+
+                  <div class="grid-2" style="margin-bottom: var(--space-10);" data-reveal>
+                    <div class="temp-sensor-card ${fridgeWarn ? "is-warning" : ""}">
+                      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: var(--space-2);">
+                        <span class="meta-item-label" style="margin: 0;">Main Fridge Sensor</span>
+                        <span class="badge ${fridgeWarn ? "badge-soon" : "badge-fresh"}">${fridgeWarn ? "Temp Drift Alert" : "Normal (34-40°F)"}</span>
+                      </div>
+                      <div class="stat-metric ${fridgeWarn ? "warm" : ""}">${app.fridgeTempF}°F</div>
+                      <p class="body-copy" style="font-size: 0.9rem;">
+                        ${fridgeWarn ? "Warning: Fridge temperature is elevated above 40°F. Check door seal to protect dairy and produce." : "Cooling steady at nominal 37°F."}
+                      </p>
+                      <button type="button" class="btn btn-secondary btn-sm" id="toggleFridgeTempBtn">
+                        ${fridgeWarn ? "Restore Normal (37°F)" : "Simulate Door Ajar (44°F)"}
+                      </button>
+                    </div>
+
+                    <div class="temp-sensor-card ${freezerWarn ? "is-warning" : ""}">
+                      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: var(--space-2);">
+                        <span class="meta-item-label" style="margin: 0;">Deep Freezer Sensor</span>
+                        <span class="badge ${freezerWarn ? "badge-soon" : "badge-fresh"}">${freezerWarn ? "Warming Alert" : "Normal (≤ 5°F)"}</span>
+                      </div>
+                      <div class="stat-metric ${freezerWarn ? "warm" : ""}">${app.freezerTempF}°F</div>
+                      <p class="body-copy" style="font-size: 0.9rem;">
+                        ${freezerWarn ? "Warning: Freezer rose above 5°F. Inspect frozen proteins and berries before thaw softens stock." : "Holding steady at nominal 0°F."}
+                      </p>
+                      <button type="button" class="btn btn-secondary btn-sm" id="toggleFreezerTempBtn">
+                        ${freezerWarn ? "Restore Normal (0°F)" : "Simulate Cooling Drift (11°F)"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- HORIZONTAL SLIDER: FEATURED HOUSEHOLD WORKFLOWS -->
+                  <div class="slider-wrapper" data-reveal>
+                    <div class="slider-controls">
+                      <div>
+                        <span class="eyebrow" style="margin-bottom: var(--space-1);">Featured Household Insights</span>
+                        <h3 class="subsection-title" style="margin: 0;">Supporting intelligence workflows</h3>
+                      </div>
+                      <div class="slider-btn-group">
+                        <button type="button" class="btn btn-secondary btn-sm" id="sliderPrevBtn" aria-label="Previous insight card">&larr; Prev</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="sliderNextBtn" aria-label="Next insight card">Next &rarr;</button>
+                      </div>
+                    </div>
+
+                    <div class="slider-track" id="touchpointSlider" tabindex="0" aria-label="Supporting intelligence workflows slider">
+                      <article class="slide-card">
+                        <div>
+                          <div class="slide-index">Insight 01 &middot; Expiry Triage</div>
+                          <h4 class="subsection-title">Use-first perishable queue</h4>
+                          <p class="body-copy">Items expiring within 3 days surface first so you plan meals around existing fridge stock before buying more.</p>
+                        </div>
+                        <span class="badge badge-soon">Waste Prevention</span>
+                      </article>
+
+                      <article class="slide-card">
+                        <div>
+                          <div class="slide-index">Insight 02 &middot; Coupon Timing</div>
+                          <h4 class="subsection-title">Deals matched to stock gaps</h4>
+                          <p class="body-copy">Store coupons highlight items running low or frequently replenished rather than cluttering your screen with unrelated ads.</p>
+                        </div>
+                        <span class="badge badge-fresh">Targeted Savings</span>
+                      </article>
+
+                      <article class="slide-card">
+                        <div>
+                          <div class="slide-index">Insight 03 &middot; Appliance Care</div>
+                          <h4 class="subsection-title">Early spoilage protection</h4>
+                          <p class="body-copy">Temperature monitoring catches cooling issues early so a full freezer or fridge isn’t lost silently overnight.</p>
+                        </div>
+                        <span class="badge">Thermal Watch</span>
+                      </article>
+
+                      <article class="slide-card">
+                        <div>
+                          <div class="slide-index">Insight 04 &middot; Price Awareness</div>
+                          <h4 class="subsection-title">Reference pricing on every item</h4>
+                          <p class="body-copy">Unit prices stay visible on inventory and shopping rows so you spot true value and avoid duplicate overbuying.</p>
+                        </div>
+                        <span class="badge badge-fresh">Budget Clarity</span>
+                      </article>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            `;
+          }
+        },
+
+        "flow.html": {
+          title: "StockBlock — Primary Flow, Smart Shopping List & Supporting Flows",
+          render: function () {
+            return `
+              <section class="page-header-band">
+                <div class="container">
+                  <span class="eyebrow">PRIMARY LOOP &middot; SMART SHOPPING &amp; SUPPORTING FLOWS</span>
+                  <h1 class="page-title">Primary Flow, Smart Shopping &amp; Supporting Flows</h1>
+                  <p class="lead-copy">
+                    Step through the core StockBlock loop (Scan item &rarr; Inventory updates &rarr; Visual dashboard &rarr; Smart alerts &rarr; Smarter shopping), generate a shopping list from low-stock items, and apply matching store deals.
+                  </p>
+                </div>
+              </section>
+
+              <section class="page-section">
+                <div class="container">
+                  <span class="eyebrow" data-reveal>Primary Loop Stepper</span>
+                  <h2 class="section-title" data-reveal>Scan &rarr; Update &rarr; Dashboard &rarr; Alerts &rarr; Smarter Shopping</h2>
+
+                  <div class="stepper-bar" role="tablist" aria-label="Primary flow stages" id="flowStepTabs">
+                    <button type="button" class="step-tab is-active" role="tab" aria-selected="true" data-step="0">
+                      <span class="step-tab-num">Step 1</span>
+                      <span class="step-tab-label">Scan item</span>
+                    </button>
+                    <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="1">
+                      <span class="step-tab-num">Step 2</span>
+                      <span class="step-tab-label">Inventory updates</span>
+                    </button>
+                    <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="2">
+                      <span class="step-tab-num">Step 3</span>
+                      <span class="step-tab-label">Visual dashboard</span>
+                    </button>
+                    <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="3">
+                      <span class="step-tab-num">Step 4</span>
+                      <span class="step-tab-label">Smart alerts</span>
+                    </button>
+                    <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="4">
+                      <span class="step-tab-num">Step 5</span>
+                      <span class="step-tab-label">Smarter shopping</span>
+                    </button>
+                  </div>
+
+                  <div class="card" id="flowStepDetail" style="margin-bottom: var(--space-10);"></div>
+
+                  <!-- SMART SHOPPING LIST GENERATOR & DEAL APPLICATOR -->
+                  <div class="grid-2" style="margin-bottom: var(--space-10);" data-reveal>
+                    <div class="card">
+                      <div class="toolbar-row" style="margin-bottom: var(--space-3);">
+                        <div>
+                          <span class="eyebrow" style="margin-bottom: 2px;">Smarter Shopping</span>
+                          <h3 class="subsection-title" style="margin: 0;">Active Household Shopping List</h3>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="generateShoppingFromStockBtn">
+                          Sync Low-Stock Gaps
+                        </button>
+                      </div>
+                      <p class="body-copy" style="font-size: 0.9rem; margin-bottom: var(--space-4);">
+                        Generated from items at or below minimum stock. Check off items or apply available store coupons.
+                      </p>
+                      <div id="shoppingListContainer" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
+                      <div id="shoppingTotalsBox" style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);"></div>
+                    </div>
+
+                    <div class="card-subtle">
+                      <span class="eyebrow">Matching Store Coupons</span>
+                      <h3 class="subsection-title">Available Deals Tied to Inventory</h3>
+                      <p class="body-copy" style="font-size: 0.9rem; margin-bottom: var(--space-4);">
+                        Apply matching store offers to add savings directly to your household total.
+                      </p>
+                      <div id="availableCouponsContainer" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
+                    </div>
+                  </div>
+
+                  <!-- SUPPORTING FLOWS -->
+                  <div data-reveal>
+                    <span class="eyebrow">Supporting Flows</span>
+                    <h3 class="subsection-title">Secondary flows that support the main loop</h3>
+                    <div class="grid-3" style="margin-top: var(--space-4);">
+                      <div class="supporting-flow-card">
+                        <h4 class="subsection-title" style="font-size: 1rem;">Appliance issues</h4>
+                        <p class="body-copy" style="font-size: 0.9rem;">
+                          Monitors fridge and freezer temperatures and flags drift early so perishable food isn’t lost to unnoticed warming.
+                        </p>
+                        <a href="#/system.html" data-route="system.html" class="btn btn-secondary btn-sm" style="margin-top: var(--space-3);">Check Sensor Status &rarr;</a>
+                      </div>
+                      <div class="supporting-flow-card">
+                        <h4 class="subsection-title" style="font-size: 1rem;">Coupon timing</h4>
+                        <p class="body-copy" style="font-size: 0.9rem;">
+                          Surfaces store deals when matching staples run low or appear on your upcoming shopping list.
+                        </p>
+                      </div>
+                      <div class="supporting-flow-card">
+                        <h4 class="subsection-title" style="font-size: 1rem;">Replenishment reminders</h4>
+                        <p class="body-copy" style="font-size: 0.9rem;">
+                          Tracks minimum quantities per staple so pantry and fridge essentials are replenished before running empty.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            `;
+          }
+        }
+      };
+
+      const FLOW_STEPS = [
+        {
+          stage: "Step 1 · Scan item",
+          heading: "Scan at the counter block during put-away",
+          body: "Pass groceries across the StockBlock scanner and pick Fridge, Freezer, or Pantry right as bags are unpacked—no phone unlock needed.",
+          actionText: "Go to Block Scanner",
+          actionRoute: "how-it-works.html"
+        },
+        {
+          stage: "Step 2 · Inventory updates",
+          heading: "Household inventory updates automatically",
+          body: "Item counts, storage zones, expiry windows, and unit prices update in local household state so everyone sees current stock.",
+          actionText: "Open Live Dashboard",
+          actionRoute: "index.html"
+        },
+        {
+          stage: "Step 3 · Visual dashboard",
+          heading: "Visual dashboard highlights what to use or restock",
+          body: "Filter by zone or status—Expiring Soon, Low Stock, or Fresh—to spot items needing meals first and staples running low.",
+          actionText: "Inspect Inventory",
+          actionRoute: "index.html"
+        },
+        {
+          stage: "Step 4 · Smart alerts",
+          heading: "Smart alerts flag expiration, low stock, deals & temp drift",
+          body: "Context-aware alerts surface expiring food, low staples, aligned coupons, and fridge/freezer temperature changes without noise.",
+          actionText: "View Smart Alerts",
+          actionRoute: "system.html"
+        },
+        {
+          stage: "Step 5 · Smarter shopping",
+          heading: "Smarter shopping turns gaps into a focused list",
+          body: "Generate a shopping list from low-stock items and apply matching coupons so trips stay focused, affordable, and low-waste.",
+          actionText: "Stay on Shopping & Flows",
+          actionRoute: "flow.html"
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. CLIENT-SIDE ROUTER & ACTIVE LINK STATE
+         ---------------------------------------------------------------------- */
+      let activeCameraStream = null;
+      let cameraScanLoopId = null;
+
+      function stopPhoneBarcodeCamera() {
+        if (cameraScanLoopId !== null) {
+          window.cancelAnimationFrame(cameraScanLoopId);
+          cameraScanLoopId = null;
+        }
+        if (activeCameraStream) {
+          activeCameraStream.getTracks().forEach(function (track) {
+            track.stop();
+          });
+          activeCameraStream = null;
+        }
+        const videoEl = document.getElementById("barcodeCameraVideo");
+        const previewWrap = document.getElementById("cameraPreviewWrap");
+        const startBtn = document.getElementById("startCameraScanBtn");
+        const stopBtn = document.getElementById("stopCameraScanBtn");
+        if (videoEl) videoEl.srcObject = null;
+        if (previewWrap) previewWrap.hidden = true;
+        if (startBtn) startBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+      }
+
+      const VALID_ROUTES = Object.keys(VIEWS);
+      const appRoot = document.getElementById("appRoot");
+
+      function normalizeRoute(route) {
+        if (!route) return "index.html";
+        const clean = route.replace(/^#\/?/, "").replace(/^\//, "").split("?")[0];
+        if (clean === "" || clean === "/") return "index.html";
+        return VALID_ROUTES.includes(clean) ? clean : "index.html";
+      }
+
+      function getCurrentRoute() {
+        if (window.location.hash && window.location.hash.length > 1) {
+          return normalizeRoute(window.location.hash);
+        }
+        const pathPart = window.location.pathname.split("/").pop();
+        return normalizeRoute(pathPart);
+      }
+
+      function updateActiveNav(activeRoute) {
+        document.querySelectorAll("[data-route]").forEach(function (link) {
+          const targetRoute = link.getAttribute("data-route");
+          const isMatch = targetRoute === activeRoute;
+          if (link.classList.contains("nav-link") || link.classList.contains("drawer-link")) {
+            link.classList.toggle("is-active", isMatch);
+            if (isMatch) {
+              link.setAttribute("aria-current", "page");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          }
+        });
+      }
+
+      function renderRoute(route, options) {
+        stopPhoneBarcodeCamera();
+        const opts = options || {};
+        const target = normalizeRoute(route);
+        const viewDef = VIEWS[target];
+
+        document.title = viewDef.title;
+        appRoot.innerHTML = viewDef.render();
+        updateActiveNav(target);
+
+        if (opts.updateHash !== false) {
+          const desiredHash = "#/" + target;
+          if (window.location.hash !== desiredHash) {
+            try {
+              window.history.pushState({ route: target }, "", desiredHash);
+            } catch (_) {
+              window.location.hash = desiredHash;
+            }
+          }
+        }
+
+        // Hydrate route-specific interactive modules
+        initInventoryDashboard();
+        initBlockScanner();
+        initAlertsAndTemp();
+        initShoppingAndFlows();
+        initSlider();
+        initScrollReveal();
+
+        if (opts.scrollToTop !== false) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+      }
+
+      document.addEventListener("click", function (event) {
+        const link = event.target.closest("a[data-route]");
+        if (!link) return;
+        const route = link.getAttribute("data-route");
+        if (!VALID_ROUTES.includes(route)) return;
+
+        event.preventDefault();
+        closeMobileDrawer(false);
+        renderRoute(route, { updateHash: true, scrollToTop: true });
+      });
+
+      window.addEventListener("hashchange", function () {
+        renderRoute(getCurrentRoute(), { updateHash: false, scrollToTop: true });
+      });
+
+      window.addEventListener("popstate", function () {
+        renderRoute(getCurrentRoute(), { updateHash: false, scrollToTop: true });
+      });
+
+      document.getElementById("resetDemoStateBtn").addEventListener("click", function () {
+        appState = createDefaultState();
+        saveState();
+        renderRoute(getCurrentRoute(), { updateHash: false, scrollToTop: false });
+      });
+
+      /* ----------------------------------------------------------------------
+         3. MOBILE DRAWER WITH KEYBOARD ESCAPE & FOCUS HANDLING
+         ---------------------------------------------------------------------- */
+      const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+      const mobileDrawerClose = document.getElementById("mobileDrawerClose");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      const mobileDrawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+      let lastFocusedElement = null;
+
+      function getFocusableDrawerElements() {
+        return Array.from(
+          mobileDrawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+      }
+
+      function openMobileDrawer() {
+        lastFocusedElement = document.activeElement;
+        mobileDrawer.classList.add("is-open");
+        mobileDrawerBackdrop.classList.add("is-open");
+        mobileDrawerBackdrop.setAttribute("aria-hidden", "false");
+        mobileMenuToggle.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+
+        const focusables = getFocusableDrawerElements();
+        if (focusables.length > 0) {
+          focusables[0].focus();
+        }
+      }
+
+      function closeMobileDrawer(restoreFocus) {
+        const shouldRestore = restoreFocus !== false;
+        mobileDrawer.classList.remove("is-open");
+        mobileDrawerBackdrop.classList.remove("is-open");
+        mobileDrawerBackdrop.setAttribute("aria-hidden", "true");
+        mobileMenuToggle.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+
+        if (shouldRestore && lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+          lastFocusedElement.focus();
+          lastFocusedElement = null;
+        }
+      }
+
+      mobileMenuToggle.addEventListener("click", openMobileDrawer);
+      mobileDrawerClose.addEventListener("click", function () {
+        closeMobileDrawer(true);
+      });
+      mobileDrawerBackdrop.addEventListener("click", function () {
+        closeMobileDrawer(true);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!mobileDrawer.classList.contains("is-open")) return;
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeMobileDrawer(true);
+          return;
+        }
+
+        if (event.key === "Tab") {
+          const focusables = getFocusableDrawerElements();
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         4. LIVE INVENTORY DASHBOARD (ZONES, STATUS, SEARCH, QTY, CONSUME/DISCARD)
+         ---------------------------------------------------------------------- */
+      function initInventoryDashboard() {
+        const grid = document.getElementById("liveInventoryGrid");
+        const zoneBar = document.getElementById("zoneFilterBar");
+        const statusBar = document.getElementById("statusFilterBar");
+        const searchInput = document.getElementById("inventorySearchInput");
+        if (!grid || !zoneBar || !statusBar || !searchInput) return;
+
+        let selectedZone = "All";
+        let selectedStatus = "all";
+        let searchTerm = "";
+
+        function renderCards() {
+          const q = searchTerm.trim().toLowerCase();
+          const filtered = appState.inventory.filter(function (item) {
+            const zoneOk = selectedZone === "All" || item.zone === selectedZone;
+            const st = getItemStatus(item);
+            const statusOk =
+              selectedStatus === "all" ||
+              (selectedStatus === "expiring" && st === "expiring" && item.qty > 0) ||
+              (selectedStatus === "low" && st === "low") ||
+              (selectedStatus === "fresh" && st === "fresh");
+            const searchOk =
+              !q ||
+              item.name.toLowerCase().includes(q) ||
+              item.barcode.toLowerCase().includes(q) ||
+              item.zone.toLowerCase().includes(q);
+            return zoneOk && statusOk && searchOk;
+          });
+
+          if (filtered.length === 0) {
+            grid.innerHTML = `
+              <div class="card" style="grid-column: 1 / -1;">
+                <h3 class="subsection-title">No matching items in this filter</h3>
+                <p class="body-copy">Try clearing your search or scanning a new item at the StockBlock counter.</p>
+              </div>
+            `;
+            return;
+          }
+
+          grid.innerHTML = filtered
+            .map(function (item) {
+              const st = getItemStatus(item);
+              const badgeHtml =
+                st === "low"
+                  ? '<span class="badge badge-soon">Low / Empty</span>'
+                  : st === "expiring"
+                  ? '<span class="badge badge-soon">Expires in ' + item.daysLeft + 'd</span>'
+                  : '<span class="badge badge-fresh">' + item.daysLeft + 'd left</span>';
+
+              const lineTotal = (item.qty * item.unitPrice).toFixed(2);
+
+              return `
+                <article class="inventory-item-card" data-item-id="${item.id}">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <span class="badge">${item.zone}</span>
+                    ${badgeHtml}
+                  </div>
+                  <h3 class="subsection-title" style="margin: 0;">${item.name}</h3>
+                  <div style="font-size: 0.875rem; color: var(--ink-secondary); display: flex; flex-direction: column; gap: 2px;">
+                    <div><strong>Unit Price:</strong> $${item.unitPrice.toFixed(2)} &middot; <strong>Stock Value:</strong> $${lineTotal}</div>
+                    <div><strong>Barcode:</strong> ${item.barcode} &middot; <strong>Min Stock:</strong> ${item.minQty}</div>
+                  </div>
+                  <div class="card-actions-row">
+                    <div class="qty-stepper" aria-label="Adjust quantity for ${item.name}">
+                      <button type="button" class="qty-btn" data-qty-delta="-1" aria-label="Decrease quantity">-</button>
+                      <span class="qty-val">${item.qty}</span>
+                      <button type="button" class="qty-btn" data-qty-delta="1" aria-label="Increase quantity">+</button>
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                      <button type="button" class="btn btn-secondary btn-sm" data-action="consume" ${item.qty <= 0 ? "disabled" : ""}>Used</button>
+                      <button type="button" class="btn btn-ghost-danger btn-sm" data-action="discard" ${item.qty <= 0 ? "disabled" : ""}>Discard</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+        }
+
+        renderCards();
+
+        zoneBar.addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-zone]");
+          if (!btn) return;
+          selectedZone = btn.getAttribute("data-zone");
+          zoneBar.querySelectorAll(".filter-pill").forEach(function (b) {
+            b.classList.toggle("is-selected", b === btn);
+          });
+          renderCards();
+        });
+
+        statusBar.addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-status]");
+          if (!btn) return;
+          selectedStatus = btn.getAttribute("data-status");
+          statusBar.querySelectorAll(".filter-pill").forEach(function (b) {
+            b.classList.toggle("is-selected", b === btn);
+          });
+          renderCards();
+        });
+
+        searchInput.addEventListener("input", function (e) {
+          searchTerm = e.target.value;
+          renderCards();
+        });
+
+        grid.addEventListener("click", function (e) {
+          const card = e.target.closest("[data-item-id]");
+          if (!card) return;
+          const itemId = card.getAttribute("data-item-id");
+          const item = appState.inventory.find(function (x) { return x.id === itemId; });
+          if (!item) return;
+
+          const qtyBtn = e.target.closest("button[data-qty-delta]");
+          if (qtyBtn) {
+            const delta = Number(qtyBtn.getAttribute("data-qty-delta"));
+            const nextQty = Math.max(0, item.qty + delta);
+            if (nextQty > item.qty) {
+              appState.savedValue = Number((appState.savedValue + item.unitPrice * 0.25).toFixed(2));
+            }
+            item.qty = nextQty;
+            saveState();
+            renderRoute("index.html", { updateHash: false, scrollToTop: false });
+            return;
+          }
+
+          const actionBtn = e.target.closest("button[data-action]");
+          if (actionBtn && item.qty > 0) {
+            const act = actionBtn.getAttribute("data-action");
+            item.qty = Math.max(0, item.qty - 1);
+            if (act === "consume") {
+              appState.consumedCount += 1;
+              appState.savedValue = Number((appState.savedValue + item.unitPrice).toFixed(2));
+              appState.lastScanStatus = "Marked 1x " + item.name + " as used (+$" + item.unitPrice.toFixed(2) + " value used).";
+              appState.lastScanIsAlert = false;
+            } else if (act === "discard") {
+              appState.discardedValue = Number((appState.discardedValue + item.unitPrice).toFixed(2));
+              appState.lastScanStatus = "Logged 1x " + item.name + " discarded ($" + item.unitPrice.toFixed(2) + " waste).";
+              appState.lastScanIsAlert = true;
+            }
+            saveState();
+            renderRoute("index.html", { updateHash: false, scrollToTop: false });
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. PHYSICAL BLOCK SCANNER SIMULATOR & QUICK-ADD
+         ---------------------------------------------------------------------- */
+      function lookupKnownBarcode(code) {
+        const clean = (code || "").trim();
+        if (!clean) return null;
+        const inInv = appState.inventory.find(function (item) { return item.barcode === clean; });
+        if (inInv) {
+          return {
+            name: inInv.name,
+            barcode: inInv.barcode,
+            zone: inInv.zone,
+            qty: 1,
+            daysLeft: Math.max(3, inInv.daysLeft),
+            unitPrice: inInv.unitPrice
+          };
+        }
+        const inPresets = PRESET_SCANS.find(function (p) { return p.barcode === clean; });
+        return inPresets ? Object.assign({}, inPresets) : null;
+      }
+
+      function inferZoneAndShelfLife(productData) {
+        const text = [
+          productData.categories || "",
+          productData.product_name || "",
+          productData.generic_name || ""
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        if (text.includes("frozen") || text.includes("ice cream") || text.includes("surgel")) {
+          return { zone: "Freezer", daysLeft: 90, unitPrice: 4.90 };
+        }
+        if (
+          text.includes("milk") ||
+          text.includes("yogurt") ||
+          text.includes("cheese") ||
+          text.includes("dairy") ||
+          text.includes("fresh") ||
+          text.includes("meat") ||
+          text.includes("poultry") ||
+          text.includes("juice") ||
+          text.includes("salad")
+        ) {
+          return { zone: "Fridge", daysLeft: 7, unitPrice: 4.50 };
+        }
+        return { zone: "Pantry", daysLeft: 180, unitPrice: 3.80 };
+      }
+
+      function fetchProductFromOpenFoodFacts(code) {
+        const clean = encodeURIComponent(String(code || "").trim());
+        const endpoint = "https://world.openfoodfacts.org/api/v2/product/" + clean + ".json";
+        return fetch(endpoint)
+          .then(function (res) {
+            if (!res.ok) throw new Error("Network response was not ok");
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data || data.status !== 1 || !data.product) return null;
+            const p = data.product;
+            const rawName = (p.product_name || p.product_name_en || p.generic_name || "").trim();
+            if (!rawName) return null;
+            const brand = (p.brands || "").split(",")[0].trim();
+            const fullName = brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+              ? brand + " " + rawName
+              : rawName;
+            const inferred = inferZoneAndShelfLife(p);
+            return {
+              name: fullName,
+              barcode: String(code).trim(),
+              zone: inferred.zone,
+              qty: 1,
+              daysLeft: inferred.daysLeft,
+              unitPrice: inferred.unitPrice,
+              source: "Open Food Facts"
+            };
+          })
+          .catch(function () {
+            return null;
+          });
+      }
+
+      function initBlockScanner() {
+        const form = document.getElementById("blockScannerForm");
+        const zoneGroup = document.getElementById("zoneSelectorGroup");
+        const presetsGroup = document.getElementById("presetChipsGroup");
+        const summaryBox = document.getElementById("recentZoneSummary");
+        const startCamBtn = document.getElementById("startCameraScanBtn");
+        const stopCamBtn = document.getElementById("stopCameraScanBtn");
+        const photoInput = document.getElementById("barcodePhotoInput");
+        const lookupBtn = document.getElementById("lookupBarcodeBtn");
+        const readoutEl = document.getElementById("cameraScannerReadout");
+        const previewWrap = document.getElementById("cameraPreviewWrap");
+        const videoEl = document.getElementById("barcodeCameraVideo");
+        if (!form || !zoneGroup || !summaryBox) return;
+
+        let pickedZone = "Fridge";
+
+        function setPickedZone(zoneName) {
+          pickedZone = zoneName;
+          zoneGroup.querySelectorAll("button[data-pick-zone]").forEach(function (btn) {
+            btn.classList.toggle("is-picked", btn.getAttribute("data-pick-zone") === zoneName);
+          });
+        }
+
+        function applyScannedBarcodeValue(rawValue, sourceLabel) {
+          const code = String(rawValue || "").trim();
+          if (!code) return;
+          const barcodeField = document.getElementById("scanBarcode");
+          const nameField = document.getElementById("scanItemName");
+          const qtyField = document.getElementById("scanQty");
+          const daysField = document.getElementById("scanDays");
+          const priceField = document.getElementById("scanPrice");
+
+          if (barcodeField) barcodeField.value = code;
+
+          const matched = lookupKnownBarcode(code);
+          if (matched) {
+            if (nameField) nameField.value = matched.name;
+            if (qtyField) qtyField.value = String(matched.qty);
+            if (daysField) daysField.value = String(matched.daysLeft);
+            if (priceField) priceField.value = String(matched.unitPrice);
+            setPickedZone(matched.zone);
+            if (readoutEl) {
+              readoutEl.textContent = sourceLabel + " detected UPC " + code + " -> Matched local item: " + matched.name + " (" + matched.zone + ").";
+            }
+            return;
+          }
+
+          if (readoutEl) {
+            readoutEl.textContent = sourceLabel + " detected code " + code + ". Looking up product catalog...";
+          }
+
+          fetchProductFromOpenFoodFacts(code).then(function (remoteItem) {
+            if (remoteItem) {
+              if (nameField) nameField.value = remoteItem.name;
+              if (qtyField) qtyField.value = String(remoteItem.qty);
+              if (daysField) daysField.value = String(remoteItem.daysLeft);
+              if (priceField) priceField.value = String(remoteItem.unitPrice);
+              setPickedZone(remoteItem.zone);
+              if (readoutEl) {
+                readoutEl.textContent = "Found via Open Food Facts: " + remoteItem.name + " -> Suggested " + remoteItem.zone + " (" + remoteItem.daysLeft + "d). Adjust price/zone if needed and sync.";
+              }
+            } else {
+              if (nameField && !nameField.value.trim()) {
+                nameField.value = "Scanned Grocery (" + code.slice(-4) + ")";
+              }
+              if (readoutEl) {
+                readoutEl.textContent = "Code " + code + " not in local list or Open Food Facts. Enter or confirm item name and zone, then sync.";
+              }
+            }
+          });
+        }
+
+        function createBarcodeDetectorSafe() {
+          if (!("BarcodeDetector" in window)) return null;
+          try {
+            return new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"]
+            });
+          } catch (_) {
+            try {
+              return new window.BarcodeDetector();
+            } catch (_err) {
+              return null;
+            }
+          }
+        }
+
+        function scanVideoFrameLoop(detector) {
+          if (!activeCameraStream || !videoEl || !detector) return;
+
+          if (videoEl.readyState >= 2) {
+            detector
+              .detect(videoEl)
+              .then(function (barcodes) {
+                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                  const foundCode = barcodes[0].rawValue;
+                  stopPhoneBarcodeCamera();
+                  applyScannedBarcodeValue(foundCode, "Phone camera");
+                  return;
+                }
+                if (activeCameraStream) {
+                  cameraScanLoopId = window.requestAnimationFrame(function () {
+                    scanVideoFrameLoop(detector);
+                  });
+                }
+              })
+              .catch(function () {
+                if (activeCameraStream) {
+                  cameraScanLoopId = window.requestAnimationFrame(function () {
+                    scanVideoFrameLoop(detector);
+                  });
+                }
+              });
+          } else {
+            cameraScanLoopId = window.requestAnimationFrame(function () {
+              scanVideoFrameLoop(detector);
+            });
+          }
+        }
+
+        if (startCamBtn) {
+          startCamBtn.addEventListener("click", function () {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              if (readoutEl) {
+                readoutEl.textContent = "Camera API is unavailable in this browser. Use Upload Barcode Photo or enter a UPC below.";
+              }
+              return;
+            }
+
+            const detector = createBarcodeDetectorSafe();
+            if (!detector) {
+              if (readoutEl) {
+                readoutEl.textContent = "BarcodeDetector isn't supported in this browser; you can still preview the camera or upload a barcode photo.";
+              }
+            }
+
+            stopPhoneBarcodeCamera();
+            if (readoutEl) readoutEl.textContent = "Requesting phone camera permission...";
+
+            navigator.mediaDevices
+              .getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+              })
+              .then(function (stream) {
+                activeCameraStream = stream;
+                if (previewWrap) previewWrap.hidden = false;
+                if (videoEl) {
+                  videoEl.srcObject = stream;
+                  videoEl.play().catch(function () {});
+                }
+                if (startCamBtn) startCamBtn.disabled = true;
+                if (stopCamBtn) stopCamBtn.disabled = false;
+                if (readoutEl) {
+                  readoutEl.textContent = detector
+                    ? "Camera active — point a barcode inside the frame."
+                    : "Camera active — align barcode or use Upload Barcode Photo.";
+                }
+                if (detector) {
+                  cameraScanLoopId = window.requestAnimationFrame(function () {
+                    scanVideoFrameLoop(detector);
+                  });
+                }
+              })
+              .catch(function (err) {
+                const msg = err && err.name === "NotAllowedError"
+                  ? "Camera permission was denied. Allow camera access or upload a barcode image."
+                  : "Could not start phone camera. Try uploading a barcode photo or entering a UPC.";
+                if (readoutEl) readoutEl.textContent = msg;
+              });
+          });
+        }
+
+        if (stopCamBtn) {
+          stopCamBtn.addEventListener("click", function () {
+            stopPhoneBarcodeCamera();
+            if (readoutEl) readoutEl.textContent = "Camera stopped.";
+          });
+        }
+
+        if (photoInput) {
+          photoInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const detector = createBarcodeDetectorSafe();
+            if (!detector || typeof window.createImageBitmap !== "function") {
+              if (readoutEl) {
+                readoutEl.textContent = "Photo '" + file.name + "' selected. Enter the printed UPC number below to match or log it.";
+              }
+              photoInput.value = "";
+              return;
+            }
+
+            window
+              .createImageBitmap(file)
+              .then(function (bitmap) {
+                return detector.detect(bitmap);
+              })
+              .then(function (codes) {
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  applyScannedBarcodeValue(codes[0].rawValue, "Photo scan");
+                } else if (readoutEl) {
+                  readoutEl.textContent = "No barcode found in '" + file.name + "'. Try a closer shot or enter UPC manually.";
+                }
+              })
+              .catch(function () {
+                if (readoutEl) {
+                  readoutEl.textContent = "Could not decode barcode from image. Enter UPC manually in the field below.";
+                }
+              })
+              .finally(function () {
+                photoInput.value = "";
+              });
+          });
+        }
+
+        if (lookupBtn) {
+          lookupBtn.addEventListener("click", function () {
+            const codeVal = document.getElementById("scanBarcode").value;
+            if (!codeVal.trim()) {
+              if (readoutEl) readoutEl.textContent = "Enter or scan a UPC/barcode first to match against known items.";
+              return;
+            }
+            applyScannedBarcodeValue(codeVal, "Lookup");
+          });
+        }
+
+        function renderZoneSummary() {
+          const zones = ["Fridge", "Freezer", "Pantry"];
+          summaryBox.innerHTML = zones
+            .map(function (z) {
+              const items = appState.inventory.filter(function (i) { return i.zone === z && i.qty > 0; });
+              const units = items.reduce(function (s, i) { return s + i.qty; }, 0);
+              return `
+                <div class="schema-node">
+                  <div class="schema-node-head">${z} Zone</div>
+                  <div class="schema-node-body">${units} active units across ${items.length} items</div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        renderZoneSummary();
+
+        zoneGroup.addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-pick-zone]");
+          if (!btn) return;
+          setPickedZone(btn.getAttribute("data-pick-zone"));
+        });
+
+        if (presetsGroup) {
+          presetsGroup.addEventListener("click", function (e) {
+            const pBtn = e.target.closest("button[data-preset-idx]");
+            if (!pBtn) return;
+            const p = PRESET_SCANS[Number(pBtn.getAttribute("data-preset-idx"))];
+            if (!p) return;
+            document.getElementById("scanItemName").value = p.name;
+            document.getElementById("scanBarcode").value = p.barcode;
+            document.getElementById("scanQty").value = String(p.qty);
+            document.getElementById("scanDays").value = String(p.daysLeft);
+            document.getElementById("scanPrice").value = String(p.unitPrice);
+            setPickedZone(p.zone);
+          });
+        }
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const nameInput = document.getElementById("scanItemName");
+          const barcodeInput = document.getElementById("scanBarcode");
+          const qtyInput = document.getElementById("scanQty");
+          const daysInput = document.getElementById("scanDays");
+          const priceInput = document.getElementById("scanPrice");
+
+          const name = nameInput.value.trim();
+          if (!name) return;
+          const barcode = (barcodeInput.value.trim() || ("000" + Math.floor(100000000 + Math.random() * 900000000)));
+          const qty = Math.max(1, Number(qtyInput.value) || 1);
+          const daysLeft = Math.max(1, Number(daysInput.value) || 7);
+          const unitPrice = Math.max(0, Number(priceInput.value) || 0);
+
+          const existing = appState.inventory.find(function (x) {
+            return x.name.toLowerCase() === name.toLowerCase() && x.zone === pickedZone;
+          });
+
+          if (existing) {
+            existing.qty += qty;
+            existing.daysLeft = Math.min(existing.daysLeft, daysLeft);
+            if (unitPrice > 0) existing.unitPrice = unitPrice;
+          } else {
+            appState.inventory.unshift({
+              id: "itm-" + Date.now(),
+              name: name,
+              barcode: barcode,
+              zone: pickedZone,
+              qty: qty,
+              minQty: 1,
+              daysLeft: daysLeft,
+              unitPrice: unitPrice,
+              couponSave: 0
+            });
+          }
+
+          appState.lastScanStatus = "Scanned at Block -> Synced " + qty + "x " + name + " to " + pickedZone + " (" + daysLeft + "d window).";
+          appState.lastScanIsAlert = false;
+          saveState();
+
+          const banner = document.getElementById("scannerStatusBanner");
+          if (banner) {
+            banner.className = "scanner-beam-bar";
+            banner.innerHTML = `<span>${appState.lastScanStatus}</span><span class="badge badge-fresh">SYNCED</span>`;
+          }
+          renderZoneSummary();
+          form.reset();
+          qtyInput.value = "1";
+          daysInput.value = "7";
+          priceInput.value = "4.50";
+          setPickedZone("Fridge");
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. SMART ALERTS & APPLIANCE TEMPERATURE MONITORING
+         ---------------------------------------------------------------------- */
+      function initAlertsAndTemp() {
+        const alertsGrid = document.getElementById("dynamicAlertsList");
+        const fridgeBtn = document.getElementById("toggleFridgeTempBtn");
+        const freezerBtn = document.getElementById("toggleFreezerTempBtn");
+        if (!alertsGrid) return;
+
+        const alerts = [];
+
+        appState.inventory
+          .filter(function (i) { return i.qty > 0 && i.daysLeft <= 3; })
+          .forEach(function (i) {
+            alerts.push({
+              badge: "Expiring in " + i.daysLeft + "d",
+              badgeClass: "badge-soon",
+              title: i.name + " (" + i.zone + ")",
+              body: "Quantity " + i.qty + " is nearing expiration ($" + (i.qty * i.unitPrice).toFixed(2) + " value). Prioritize in upcoming meals."
+            });
+          });
+
+        appState.inventory
+          .filter(function (i) { return i.qty <= i.minQty; })
+          .forEach(function (i) {
+            alerts.push({
+              badge: "Low Stock",
+              badgeClass: "badge",
+              title: i.name + " (" + i.zone + ")",
+              body: "Current stock is " + i.qty + " (target min " + i.minQty + "). Ready for your smart shopping list." + (i.couponSave > 0 ? " Matching coupon saves $" + i.couponSave.toFixed(2) + "." : "")
+            });
+          });
+
+        if (appState.appliances.fridgeTempF > 40 || appState.appliances.fridgeAlert) {
+          alerts.push({
+            badge: "Appliance Alert",
+            badgeClass: "badge-soon",
+            title: "Fridge at " + appState.appliances.fridgeTempF + "°F",
+            body: "Temperature exceeds safe 40°F threshold. Check door seal or airflow to prevent spoilage."
+          });
+        }
+
+        if (appState.appliances.freezerTempF > 5 || appState.appliances.freezerAlert) {
+          alerts.push({
+            badge: "Appliance Alert",
+            badgeClass: "badge-soon",
+            title: "Freezer at " + appState.appliances.freezerTempF + "°F",
+            body: "Freezer is above 5°F. Inspect frozen items to avoid partial thawing."
+          });
+        }
+
+        if (alerts.length === 0) {
+          alerts.push({
+            badge: "All Clear",
+            badgeClass: "badge-fresh",
+            title: "No urgent stock or appliance alerts",
+            body: "All active items have comfortable shelf life and sensors are within normal range."
+          });
+        }
+
+        alertsGrid.innerHTML = alerts
+          .map(function (a) {
+            return `
+              <article class="card">
+                <div style="margin-bottom: var(--space-2);"><span class="badge ${a.badgeClass}">${a.badge}</span></div>
+                <h3 class="subsection-title">${a.title}</h3>
+                <p class="body-copy">${a.body}</p>
+              </article>
+            `;
+          })
+          .join("");
+
+        if (fridgeBtn) {
+          fridgeBtn.addEventListener("click", function () {
+            const isHigh = appState.appliances.fridgeTempF > 40 || appState.appliances.fridgeAlert;
+            appState.appliances.fridgeTempF = isHigh ? 37 : 44;
+            appState.appliances.fridgeAlert = !isHigh;
+            saveState();
+            renderRoute("system.html", { updateHash: false, scrollToTop: false });
+          });
+        }
+
+        if (freezerBtn) {
+          freezerBtn.addEventListener("click", function () {
+            const isHigh = appState.appliances.freezerTempF > 5 || appState.appliances.freezerAlert;
+            appState.appliances.freezerTempF = isHigh ? 0 : 11;
+            appState.appliances.freezerAlert = !isHigh;
+            saveState();
+            renderRoute("system.html", { updateHash: false, scrollToTop: false });
+          });
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. PRIMARY FLOW STEPPER, SMART SHOPPING LIST & COUPONS
+         ---------------------------------------------------------------------- */
+      function initShoppingAndFlows() {
+        const tabsContainer = document.getElementById("flowStepTabs");
+        const detailBox = document.getElementById("flowStepDetail");
+        const listContainer = document.getElementById("shoppingListContainer");
+        const totalsBox = document.getElementById("shoppingTotalsBox");
+        const couponsContainer = document.getElementById("availableCouponsContainer");
+        const syncBtn = document.getElementById("generateShoppingFromStockBtn");
+
+        if (tabsContainer && detailBox) {
+          function drawStep(idx) {
+            const step = FLOW_STEPS[idx] || FLOW_STEPS[0];
+            detailBox.innerHTML = `
+              <span class="eyebrow">${step.stage}</span>
+              <h3 class="subsection-title">${step.heading}</h3>
+              <p class="body-copy">${step.body}</p>
+              <div class="btn-group" style="margin-top: var(--space-4);">
+                <a href="#/${step.actionRoute}" data-route="${step.actionRoute}" class="btn btn-secondary btn-sm">${step.actionText} &rarr;</a>
+              </div>
+            `;
+          }
+
+          drawStep(appState.activeFlowStep || 0);
+          tabsContainer.querySelectorAll(".step-tab").forEach(function (t, i) {
+            const active = i === (appState.activeFlowStep || 0);
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+
+          tabsContainer.addEventListener("click", function (e) {
+            const tab = e.target.closest("button[data-step]");
+            if (!tab) return;
+            const idx = Number(tab.getAttribute("data-step"));
+            appState.activeFlowStep = idx;
+            saveState();
+            tabsContainer.querySelectorAll(".step-tab").forEach(function (t) {
+              const sel = Number(t.getAttribute("data-step")) === idx;
+              t.classList.toggle("is-active", sel);
+              t.setAttribute("aria-selected", String(sel));
+            });
+            drawStep(idx);
+          });
+        }
+
+        if (listContainer && totalsBox && couponsContainer) {
+          function renderShopping() {
+            if (appState.shoppingList.length === 0) {
+              listContainer.innerHTML = `<p class="body-copy">Your shopping list is empty. Click “Sync Low-Stock Gaps” to populate from inventory.</p>`;
+            } else {
+              listContainer.innerHTML = appState.shoppingList
+                .map(function (row) {
+                  const appliedCoupon = appState.appliedCoupons.find(function (c) { return c.itemName === row.name; });
+                  const discount = appliedCoupon ? appliedCoupon.amount : 0;
+                  const netPrice = Math.max(0, row.price - discount);
+                  return `
+                    <div class="shopping-row ${row.checked ? "is-checked" : ""}" data-shop-id="${row.id}">
+                      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1 1 200px;">
+                        <input type="checkbox" data-shop-toggle ${row.checked ? "checked" : ""} />
+                        <span>
+                          <strong style="display: block; font-size: 0.95rem;">${row.name}</strong>
+                          <span style="font-size: 0.8rem; color: var(--ink-muted);">${row.zone} &middot; ${row.source}</span>
+                        </span>
+                      </label>
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-weight: 700; font-size: 0.92rem;">$${netPrice.toFixed(2)}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" data-shop-remove>Remove</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("");
+            }
+
+            let estSubtotal = 0;
+            let estSavings = 0;
+            appState.shoppingList.forEach(function (row) {
+              if (row.checked) return;
+              estSubtotal += row.price;
+              const applied = appState.appliedCoupons.find(function (c) { return c.itemName === row.name; });
+              if (applied) estSavings += applied.amount;
+            });
+
+            totalsBox.innerHTML = `
+              <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                <span>Estimated Unchecked Total:</span>
+                <strong>$${Math.max(0, estSubtotal - estSavings).toFixed(2)}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--accent-primary); margin-top: 4px;">
+                <span>Applied Store Coupons:</span>
+                <strong>-$${estSavings.toFixed(2)}</strong>
+              </div>
+            `;
+
+            const dealCandidates = appState.inventory.filter(function (i) { return i.couponSave > 0; });
+            couponsContainer.innerHTML = dealCandidates
+              .map(function (cItem) {
+                const alreadyApplied = appState.appliedCoupons.some(function (a) { return a.itemName === cItem.name; });
+                return `
+                  <div class="shopping-row">
+                    <div>
+                      <strong style="display: block; font-size: 0.92rem;">Save $${cItem.couponSave.toFixed(2)} on ${cItem.name}</strong>
+                      <span style="font-size: 0.8rem; color: var(--ink-muted);">Zone: ${cItem.zone} &middot; Ref $${cItem.unitPrice.toFixed(2)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn ${alreadyApplied ? "btn-secondary" : "btn-primary"} btn-sm"
+                      data-apply-coupon="${cItem.id}"
+                      ${alreadyApplied ? "disabled" : ""}
+                    >
+                      ${alreadyApplied ? "Applied" : "Apply Deal"}
+                    </button>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+
+          renderShopping();
+
+          if (syncBtn) {
+            syncBtn.addEventListener("click", function () {
+              const lowItems = appState.inventory.filter(function (i) { return i.qty <= i.minQty; });
+              lowItems.forEach(function (item) {
+                const exists = appState.shoppingList.some(function (s) { return s.name === item.name; });
+                if (!exists) {
+                  appState.shoppingList.push({
+                    id: "sh-" + item.id + "-" + Date.now(),
+                    name: item.name,
+                    zone: item.zone,
+                    price: item.unitPrice,
+                    coupon: item.couponSave || 0,
+                    checked: false,
+                    source: item.qty === 0 ? "Out of Stock" : "Low Stock"
+                  });
+                }
+              });
+              saveState();
+              renderShopping();
+            });
+          }
+
+          listContainer.addEventListener("change", function (e) {
+            const box = e.target.closest("input[data-shop-toggle]");
+            if (!box) return;
+            const rowEl = box.closest("[data-shop-id]");
+            const id = rowEl.getAttribute("data-shop-id");
+            const entry = appState.shoppingList.find(function (r) { return r.id === id; });
+            if (entry) {
+              entry.checked = box.checked;
+              saveState();
+              renderShopping();
+            }
+          });
+
+          listContainer.addEventListener("click", function (e) {
+            const remBtn = e.target.closest("button[data-shop-remove]");
+            if (!remBtn) return;
+            const rowEl = remBtn.closest("[data-shop-id]");
+            const id = rowEl.getAttribute("data-shop-id");
+            appState.shoppingList = appState.shoppingList.filter(function (r) { return r.id !== id; });
+            saveState();
+            renderShopping();
+          });
+
+          couponsContainer.addEventListener("click", function (e) {
+            const cBtn = e.target.closest("button[data-apply-coupon]");
+            if (!cBtn) return;
+            const itemId = cBtn.getAttribute("data-apply-coupon");
+            const sourceItem = appState.inventory.find(function (i) { return i.id === itemId; });
+            if (!sourceItem || sourceItem.couponSave <= 0) return;
+
+            const already = appState.appliedCoupons.some(function (a) { return a.itemName === sourceItem.name; });
+            if (!already) {
+              appState.appliedCoupons.push({ itemName: sourceItem.name, amount: sourceItem.couponSave });
+              const inList = appState.shoppingList.some(function (s) { return s.name === sourceItem.name; });
+              if (!inList) {
+                appState.shoppingList.push({
+                  id: "sh-deal-" + sourceItem.id,
+                  name: sourceItem.name,
+                  zone: sourceItem.zone,
+                  price: sourceItem.unitPrice,
+                  coupon: sourceItem.couponSave,
+                  checked: false,
+                  source: "Coupon Deal"
+                });
+              }
+              saveState();
+              renderShopping();
+            }
+          });
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         8. HORIZONTAL SLIDER CONTROLS
+         ---------------------------------------------------------------------- */
+      function initSlider() {
+        const track = document.getElementById("touchpointSlider");
+        const prevBtn = document.getElementById("sliderPrevBtn");
+        const nextBtn = document.getElementById("sliderNextBtn");
+        if (!track || !prevBtn || !nextBtn) return;
+
+        function getScrollStep() {
+          const firstCard = track.querySelector(".slide-card");
+          if (!firstCard) return 320;
+          return firstCard.getBoundingClientRect().width + 16;
+        }
+
+        prevBtn.addEventListener("click", function () {
+          track.scrollBy({ left: -getScrollStep(), behavior: "smooth" });
+        });
+
+        nextBtn.addEventListener("click", function () {
+          track.scrollBy({ left: getScrollStep(), behavior: "smooth" });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. SCROLL REVEAL ([data-reveal]) WITH INTERSECTION OBSERVER + FALLBACK
+         ---------------------------------------------------------------------- */
+      function initFlowStepper() {
+        const tabsContainer = document.getElementById("flowStepTabs");
+        const detailBox = document.getElementById("flowStepDetail");
+        if (!tabsContainer || !detailBox) return;
+
+        function renderStep(index) {
+          const step = FLOW_STEPS[index] || FLOW_STEPS[0];
+          detailBox.innerHTML = `
+            <span class="eyebrow">${step.stage}</span>
+            <h3 class="subsection-title">${step.heading}</h3>
+            <p class="body-copy">${step.body}</p>
+            <div style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-hairline); font-size: 0.92rem; font-weight: 600; color: var(--accent-primary);">
+              Loop Benefit: ${step.outcome}
+            </div>
+          `;
+        }
+
+        renderStep(0);
+
+        tabsContainer.addEventListener("click", function (e) {
+          const tab = e.target.closest("button[data-step]");
+          if (!tab) return;
+          const idx = Number(tab.getAttribute("data-step"));
+
+          tabsContainer.querySelectorAll(".step-tab").forEach(function (t) {
+            const isSelected = Number(t.getAttribute("data-step")) === idx;
+            t.classList.toggle("is-active", isSelected);
+            t.setAttribute("aria-selected", String(isSelected));
+          });
+
+          renderStep(idx);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. HORIZONTAL SLIDER CONTROLS
+         ---------------------------------------------------------------------- */
+      function initSlider() {
+        const track = document.getElementById("touchpointSlider");
+        const prevBtn = document.getElementById("sliderPrevBtn");
+        const nextBtn = document.getElementById("sliderNextBtn");
+        if (!track || !prevBtn || !nextBtn) return;
+
+        function getScrollStep() {
+          const firstCard = track.querySelector(".slide-card");
+          if (!firstCard) return 320;
+          return firstCard.getBoundingClientRect().width + 16;
+        }
+
+        prevBtn.addEventListener("click", function () {
+          track.scrollBy({ left: -getScrollStep(), behavior: "smooth" });
+        });
+
+        nextBtn.addEventListener("click", function () {
+          track.scrollBy({ left: getScrollStep(), behavior: "smooth" });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. SCROLL REVEAL ([data-reveal]) WITH INTERSECTION OBSERVER + FALLBACK
+         ---------------------------------------------------------------------- */
+      let activeObserver = null;
+
+      function revealVisibleElements() {
+        const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+        document.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach(function (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= viewHeight * 0.96) {
+            el.classList.add("is-revealed");
+          }
+        });
+      }
+
+      function initScrollReveal() {
+        if (activeObserver) {
+          activeObserver.disconnect();
+          activeObserver = null;
+        }
+
+        const elements = Array.from(document.querySelectorAll("[data-reveal]"));
+        if (elements.length === 0) return;
+
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced || !("IntersectionObserver" in window)) {
+          elements.forEach(function (el) {
+            el.classList.add("is-revealed");
+          });
+          return;
+        }
+
+        activeObserver = new IntersectionObserver(
+          function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.08,
+            rootMargin: "0px 0px -40px 0px"
+          }
+        );
+
+        elements.forEach(function (el) {
+          activeObserver.observe(el);
+        });
+
+        // Immediate pass + scroll fallback so no element stays stuck invisible
+        revealVisibleElements();
+      }
+
+      window.addEventListener("scroll", revealVisibleElements, { passive: true });
+      window.addEventListener("resize", revealVisibleElements, { passive: true });
+
+      // Initial render on load
+      renderRoute(getCurrentRoute(), { updateHash: true, scrollToTop: true });
+    })();
+  </script>
+</body>
+</html>
