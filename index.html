@@ -1395,6 +1395,9 @@
         document.getElementById("modalQtyDisplay").textContent = String(modalQty);
 
         updateModalFlyerNote(document.getElementById("modalItemName").value);
+        document.getElementById("scanStatus").textContent = code
+          ? `Scanned #${code} → ${name} (${zone})`
+          : `Scanned "${name}" (${zone})`;
 
         document.getElementById("qtyModalBackdrop").classList.add("open");
         setTimeout(() => {
@@ -1407,6 +1410,7 @@
 
         if (isNumericOnly && !catalogHit && !existing) {
           document.getElementById("qtyModalSub").textContent = "Looking up product name...";
+          document.getElementById("scanStatus").textContent = `Scanned #${cleaned} — looking up product name...`;
           const remote = await lookupOpenFoodFacts(cleaned);
           const nameInput = document.getElementById("modalItemName");
           if (
@@ -1418,21 +1422,11 @@
             nameInput.value = remote.name;
             document.getElementById("qtyModalTitle").textContent = `${remote.name} (#${cleaned})`;
             document.getElementById("qtyModalSub").textContent = "Found product — confirm quantity & zone";
+            document.getElementById("scanStatus").textContent = `Scanned #${cleaned} → ${remote.name} (${zone})`;
             updateModalFlyerNote(remote.name);
           } else if (document.getElementById("qtyModalBackdrop").classList.contains("open")) {
             document.getElementById("qtyModalSub").textContent = "Not in online database — type product name below";
-          }
-        }
-      }
-
-      function openFlippSearch(itemName) {
-        const url = getFlippSearchUrl(itemName);
-        const popup = window.open(url, "_blank", "noopener,noreferrer");
-        if (!popup && window.top) {
-          try {
-            window.top.location.href = url;
-          } catch (err) {
-            window.location.href = url;
+            document.getElementById("scanStatus").textContent = `Scanned #${cleaned} — no online match yet, type name in modal.`;
           }
         }
       }
@@ -1511,6 +1505,9 @@
 
         saveState();
         closeQtyModal();
+        document.getElementById("scanStatus").textContent = code
+          ? `Saved ${modalQty}× ${name} (#${code}) to ${zone}.`
+          : `Saved ${modalQty}× ${name} to ${zone}.`;
         renderInventory();
         updateAlertBadge();
       }
