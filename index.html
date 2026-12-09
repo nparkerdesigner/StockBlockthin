@@ -230,6 +230,11 @@
       color: #1e40af;
       font-size: 0.76rem;
       font-weight: 700;
+      text-decoration: none;
+    }
+
+    .flyer-chip:hover {
+      background: #bfdbfe;
     }
 
     .pill {
@@ -923,6 +928,7 @@
       let camTimer = null;
       let toastTimer = null;
       const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/nparkerdesigner@gmail.com";
+
       function cloneDefaultState() {
         if (typeof structuredClone === "function") {
           return structuredClone(DEFAULT_STATE);
@@ -986,6 +992,23 @@
         );
       }
 
+      function getFlippSearchUrl(itemName) {
+        const query = encodeURIComponent((itemName || "").trim());
+        return `https://flipp.com/search/${query}`;
+      }
+
+      function openFlippSearch(itemName) {
+        const url = getFlippSearchUrl(itemName);
+        const popup = window.open(url, "_blank", "noopener,noreferrer");
+        if (!popup && window.top) {
+          try {
+            window.top.location.href = url;
+          } catch (err) {
+            window.location.href = url;
+          }
+        }
+      }
+
       function lookupCatalogEntry(cleaned) {
         if (!cleaned) return null;
         if (BARCODE_CATALOG[cleaned]) return BARCODE_CATALOG[cleaned];
@@ -1001,23 +1024,38 @@
       }
 
       async function lookupOpenFoodFacts(code) {
-        if (!/^\d{6,14}$/.test(code)) return null;
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 2200);
-          const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`, {
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-          if (!res.ok) return null;
-          const data = await res.json();
-          const p = data && data.product;
-          const title = (p && (p.product_name_en || p.product_name || p.brands)) || "";
-          if (!title) return null;
-          return { name: String(title).trim(), code };
-        } catch (err) {
-          return null;
+        const digits = String(code || "").replace(/\D/g, "");
+        if (digits.length < 6 || digits.length > 14) return null;
+
+        const candidates = [digits];
+        if (digits.length === 12) candidates.push("0" + digits);
+        if (digits.length === 13 && digits.startsWith("0")) candidates.push(digits.slice(1));
+
+        for (const barcode of candidates) {
+          try {
+            const res = await fetch(
+              `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(barcode)}.json`
+            );
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.status === 1 && data.product) {
+              const p = data.product;
+              const rawName = (p.product_name_en || p.product_name || p.generic_name || "").trim();
+              const brand = (p.brands || "").split(",")[0].trim();
+              const fullName = rawName
+                ? brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+                  ? `${brand} ${rawName}`
+                  : rawName
+                : brand;
+              if (fullName) {
+                return { name: fullName, code: digits };
+              }
+            }
+          } catch (err) {
+            // Try next candidate
+          }
         }
+        return null;
       }
 
       function switchTab(tabName) {
@@ -1141,7 +1179,7 @@
 
             const deal = findFlyerDealForItem(item.name);
             const dealHtml = deal
-              ? `<div class="flyer-chip">Flyer: ${escapeHtml(deal.store)} • ${escapeHtml(deal.price)} (${escapeHtml(deal.valid)})</div>`
+              ? `<a class="flyer-chip" data-flipp-item="${escapeHtml(deal.item)}" href="${escapeHtml(getFlippSearchUrl(deal.item))}" target="_top" rel="noopener noreferrer">Flipp: ${escapeHtml(deal.store)} • ${escapeHtml(deal.price)} (${escapeHtml(deal.valid)}) ↗</a>`
               : "";
             const codeMeta = item.code ? ` • #${escapeHtml(item.code)}` : "";
 
@@ -1288,12 +1326,22 @@
                   </div>
                   <div class="item-meta">${escapeHtml(deal.store)} • ${escapeHtml(deal.valid)}</div>
                 </div>
-                <button
-                  type="button"
-                  class="btn ${alreadyInShop ? "btn-soft" : "btn-green"} btn-sm"
-                  data-clip-item="${escapeHtml(deal.item)}"
-                  data-clip-zone="${escapeHtml(deal.zone)}"
-                >${alreadyInShop ? "On List" : "Clip Deal"}</button>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                  <a
+                    data-flipp-item="${escapeHtml(deal.item)}"
+                    href="${escapeHtml(getFlippSearchUrl(deal.item))}"
+                    target="_top"
+                    rel="noopener noreferrer"
+                    class="btn btn-soft btn-sm"
+                    style="text-decoration: none;"
+                  >Flipp ↗</a>
+                  <button
+                    type="button"
+                    class="btn ${alreadyInShop ? "btn-soft" : "btn-green"} btn-sm"
+                    data-clip-item="${escapeHtml(deal.item)}"
+                    data-clip-zone="${escapeHtml(deal.zone)}"
+                  >${alreadyInShop ? "On List" : "Clip Deal"}</button>
+                </div>
               </div>
             `;
           })
@@ -1355,29 +1403,47 @@
           if (isNumericOnly && !catalogHit && !existing) {
             nameInput.select();
           }
-        }, 40);
+        }, 60);
 
-        if (!catalogHit && !existing && isNumericOnly) {
-          const offMatch = await lookupOpenFoodFacts(cleaned);
-          const modalStillOpen = document.getElementById("qtyModalBackdrop").classList.contains("open");
-          const currentInput = document.getElementById("modalItemName");
-          if (offMatch && modalStillOpen && currentInput && currentInput.dataset.barcode === cleaned) {
-            if (currentInput.value === `Product #${cleaned}`) {
-              currentInput.value = offMatch.name;
-              document.getElementById("qtyModalTitle").textContent = `${offMatch.name} (#${cleaned})`;
-              updateModalFlyerNote(offMatch.name);
-            }
+        if (isNumericOnly && !catalogHit && !existing) {
+          document.getElementById("qtyModalSub").textContent = "Looking up product name...";
+          const remote = await lookupOpenFoodFacts(cleaned);
+          const nameInput = document.getElementById("modalItemName");
+          if (
+            remote &&
+            remote.name &&
+            document.getElementById("qtyModalBackdrop").classList.contains("open") &&
+            nameInput.value.trim() === `Product #${cleaned}`
+          ) {
+            nameInput.value = remote.name;
+            document.getElementById("qtyModalTitle").textContent = `${remote.name} (#${cleaned})`;
+            document.getElementById("qtyModalSub").textContent = "Found product — confirm quantity & zone";
+            updateModalFlyerNote(remote.name);
+          } else if (document.getElementById("qtyModalBackdrop").classList.contains("open")) {
+            document.getElementById("qtyModalSub").textContent = "Not in online database — type product name below";
           }
         }
       }
 
-      function updateModalFlyerNote(nameVal) {
-        const deal = findFlyerDealForItem(nameVal);
+      function openFlippSearch(itemName) {
+        const url = getFlippSearchUrl(itemName);
+        const popup = window.open(url, "_blank", "noopener,noreferrer");
+        if (!popup && window.top) {
+          try {
+            window.top.location.href = url;
+          } catch (err) {
+            window.location.href = url;
+          }
+        }
+      }
+
+      function updateModalFlyerNote(name) {
+        const deal = findFlyerDealForItem(name);
         const noteEl = document.getElementById("modalFlyerMatch");
         if (deal) {
-          noteEl.textContent = `Flyer connected: ${deal.item} is ${deal.price} at ${deal.store} (${deal.valid}).`;
+          noteEl.textContent = `Flyer Deal Found: ${deal.price} at ${deal.store} (${deal.valid})`;
         } else {
-          noteEl.textContent = "No active flyer deal matched yet — we'll watch flyers for this item.";
+          noteEl.textContent = "No active flyer match for this item right now.";
         }
       }
 
@@ -1385,17 +1451,17 @@
         document.getElementById("qtyModalBackdrop").classList.remove("open");
       }
 
-      function saveQtyModal() {
+      function saveModalItem() {
         const nameInput = document.getElementById("modalItemName");
-        const name = (nameInput.value || "").trim();
+        const name = nameInput.value.trim();
         const code = (nameInput.dataset.barcode || "").trim();
+        const zone = document.getElementById("modalItemZone").value;
+        const days = Math.max(1, parseInt(document.getElementById("modalItemDays").value, 10) || 7);
+
         if (!name) {
-          showToast("Enter a product name.");
+          showToast("Enter a product name");
           return;
         }
-        const zone = document.getElementById("modalItemZone").value || "Fridge";
-        const days = Math.max(1, Number(document.getElementById("modalItemDays").value) || 7);
-        const addQty = Math.max(1, modalQty);
 
         const existing = state.inventory.find(
           (i) =>
@@ -1405,241 +1471,137 @@
         if (existing) {
           existing.name = name;
           if (code) existing.code = code;
-          existing.qty += addQty;
+          existing.qty += modalQty;
           existing.zone = zone;
           existing.days = days;
-          showToast(`Added +${addQty} ${existing.name} (${existing.qty} total)`);
+          showToast(`Updated ${existing.name} (Qty ${existing.qty})`);
         } else {
           state.inventory.unshift({
-            id: "inv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            id: "inv-" + Date.now(),
             name,
             code,
             zone,
-            qty: addQty,
+            qty: modalQty,
             days
           });
-          showToast(`Added ${addQty}× ${name} to ${zone}`);
+          showToast(`Added ${name} (${modalQty})`);
         }
 
         saveState();
         closeQtyModal();
-        document.getElementById("lookupInput").value = "";
-        document.getElementById("scanStatus").textContent = code
-          ? `Saved ${addQty}× ${name} (#${code}) to ${zone}.`
-          : `Saved ${addQty}× ${name} to ${zone}.`;
-        switchTab("inventory");
+        renderInventory();
+        updateAlertBadge();
       }
 
-      /* Camera & Photo Barcode Scanning */
-      var zxingReader = null;
-
-      async function toggleCameraScan() {
-        if (camStream || zxingReader) {
-          stopCameraScan();
-          document.getElementById("scanStatus").textContent = "Camera stopped.";
-          return;
-        }
+      /* Camera Barcode Scan */
+      async function startCameraScan() {
+        const statusEl = document.getElementById("scanStatus");
+        const videoBox = document.getElementById("videoBox");
+        const video = document.getElementById("camVideo");
+        const btn = document.getElementById("toggleCamBtn");
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          document.getElementById("scanStatus").textContent =
-            "Camera requires HTTPS in Safari. Type a barcode/name above & press Enter.";
+          statusEl.textContent = "Camera not supported here. Type barcode or item name above.";
           return;
         }
 
         try {
-          var video = document.getElementById("camVideo");
-          video.setAttribute("playsinline", "true");
-          video.setAttribute("autoplay", "true");
-          video.muted = true;
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+          });
+          video.srcObject = camStream;
+          await video.play();
+          videoBox.classList.add("active");
+          btn.textContent = "Stop Camera";
 
-          if ("BarcodeDetector" in window) {
-            camStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: "environment" } },
-              audio: false
+          const hasNativeDetector = "BarcodeDetector" in window;
+          const hasZXing = typeof window.ZXing !== "undefined" && window.ZXing.BrowserMultiFormatReader;
+
+          if (hasNativeDetector) {
+            const detector = new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "qr_code"]
             });
-            video.srcObject = camStream;
-            await video.play();
-            document.getElementById("videoBox").classList.add("active");
-            document.getElementById("toggleCamBtn").textContent = "Stop Camera";
-            document.getElementById("scanStatus").textContent = "Point camera at a barcode...";
-
-            var detector = new window.BarcodeDetector();
-            camTimer = setInterval(async function () {
+            statusEl.textContent = "Point camera at a barcode...";
+            camTimer = setInterval(async () => {
+              if (!camStream) return;
+              try {
+                const codes = await detector.detect(video);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  const raw = codes[0].rawValue.trim();
+                  statusEl.textContent = `Scanned barcode: ${raw}`;
+                  stopCameraScan();
+                  openQtyModal(raw, document.getElementById("lookupZone").value);
+                }
+              } catch (err) {
+                // Ignore transient frame errors
+              }
+            }, 450);
+          } else if (hasZXing) {
+            statusEl.textContent = "Point camera at a barcode...";
+            const codeReader = new window.ZXing.BrowserMultiFormatReader();
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            camTimer = setInterval(() => {
               if (!camStream || video.readyState < 2) return;
               try {
-                var codes = await detector.detect(video);
-                if (codes && codes.length > 0 && codes[0].rawValue) {
-                  var code = codes[0].rawValue.trim();
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const result = codeReader.decodeFromCanvas
+                  ? codeReader.decodeFromCanvas(canvas)
+                  : null;
+                if (result && result.text) {
+                  const raw = String(result.text).trim();
+                  statusEl.textContent = `Scanned barcode: ${raw}`;
                   stopCameraScan();
-                  openQtyModal(code, document.getElementById("lookupZone").value);
+                  openQtyModal(raw, document.getElementById("lookupZone").value);
                 }
-              } catch (e) {
-                // Keep scanning frames
+              } catch (err) {
+                // No barcode in current frame
               }
-            }, 600);
-          } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
-            document.getElementById("videoBox").classList.add("active");
-            document.getElementById("toggleCamBtn").textContent = "Stop Camera";
-            document.getElementById("scanStatus").textContent = "Point Safari camera at a barcode...";
-
-            zxingReader = new window.ZXing.BrowserMultiFormatReader();
-            zxingReader.decodeFromConstraints(
-              { video: { facingMode: { ideal: "environment" } }, audio: false },
-              video,
-              function (result, err) {
-                if (result && result.getText) {
-                  var detected = result.getText().trim();
-                  stopCameraScan();
-                  openQtyModal(detected, document.getElementById("lookupZone").value);
-                }
-              }
-            );
+            }, 500);
           } else {
-            camStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: "environment" } },
-              audio: false
-            });
-            video.srcObject = camStream;
-            await video.play();
-            document.getElementById("videoBox").classList.add("active");
-            document.getElementById("toggleCamBtn").textContent = "Stop Camera";
-            document.getElementById("scanStatus").textContent =
-              "Camera active. Type or paste barcode above & press Enter.";
+            statusEl.textContent =
+              "Camera preview active. Type barcode or product name above and tap Scan.";
           }
         } catch (err) {
-          stopCameraScan();
-          document.getElementById("scanStatus").textContent =
-            "Safari blocked camera access (check HTTPS/permissions) — type barcode above & press Enter.";
+          statusEl.textContent = "Camera permission blocked. Type barcode or name above.";
         }
       }
 
       function stopCameraScan() {
-        if (camTimer) {
-          clearInterval(camTimer);
-          camTimer = null;
-        }
-        if (zxingReader) {
-          try {
-            zxingReader.reset();
-          } catch (e) {}
-          zxingReader = null;
-        }
+        clearInterval(camTimer);
+        camTimer = null;
         if (camStream) {
-          camStream.getTracks().forEach(function (t) {
-            t.stop();
-          });
+          camStream.getTracks().forEach((t) => t.stop());
           camStream = null;
         }
-        var video = document.getElementById("camVideo");
+        const video = document.getElementById("camVideo");
         if (video) video.srcObject = null;
         document.getElementById("videoBox").classList.remove("active");
         document.getElementById("toggleCamBtn").textContent = "Camera Scan";
       }
 
-      /* Shopping & Alerts Helpers */
-      function addShoppingItem(name, zone) {
-        const clean = (name || "").trim();
-        if (!clean) return;
-        const exists = state.shopping.some(
-          (s) => !s.done && s.name.toLowerCase() === clean.toLowerCase()
-        );
-        if (exists) {
-          showToast(`${clean} is already on your shopping list.`);
+      /* Event Wiring */
+      document.getElementById("lookupForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("lookupInput");
+        const query = input.value.trim();
+        const zone = document.getElementById("lookupZone").value;
+        if (!query) {
+          showToast("Enter a barcode or product name");
+          input.focus();
           return;
         }
-        state.shopping.unshift({
-          id: "sh-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-          name: clean,
-          zone: zone || "Fridge",
-          done: false
-        });
-        saveState();
-        renderShopping();
-        renderFlyerDeals();
-        showToast(`Added ${clean} to Shopping`);
-      }
-
-      function triggerNotification(title, body) {
-        showToast(`${title}: ${body}`);
-        if ("Notification" in window && Notification.permission === "granted") {
-          try {
-            new Notification(title, { body });
-          } catch (e) {
-            // In-app toast already shown
-          }
-        }
-      }
-
-      /* Feedback Modal */
-      function openFeedbackModal() {
-        renderFeedbackHistory();
-        document.getElementById("feedbackModalBackdrop").classList.add("open");
-      }
-
-      function closeFeedbackModal() {
-        document.getElementById("feedbackModalBackdrop").classList.remove("open");
-      }
-
-      function renderFeedbackHistory() {
-        const listEl = document.getElementById("feedbackHistoryList");
-        if (!state.feedback.length) {
-          listEl.innerHTML = "";
-          return;
-        }
-        listEl.innerHTML = state.feedback
-          .slice(0, 4)
-          .map(
-            (f) => `
-              <div class="item-card" style="padding: 9px 11px;">
-                <div class="item-main">
-                  <div class="item-title">${"★".repeat(Number(f.rating) || 5)}</div>
-                  <div class="item-meta">${escapeHtml(f.note)}</div>
-                </div>
-              </div>
-            `
-          )
-          .join("");
-      }
-
-      function dispatchFeedbackEmail(rating, note) {
-        if (!FEEDBACK_ENDPOINT) {
-          return Promise.resolve(false);
-        }
-
-        const params = new URLSearchParams();
-        params.append("rating", `${rating} / 5 stars`);
-        params.append("message", note || "(No written note)");
-        params.append("_subject", `StockBlock Feedback (${rating} ★)`);
-        params.append("_captcha", "false");
-        if (window.location && /^https?:\/\//i.test(window.location.href)) {
-          params.append("_url", window.location.href);
-        }
-
-        return fetch(FEEDBACK_ENDPOINT, {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-          },
-          body: params.toString()
-        })
-          .then((res) => {
-            if (!res.ok) throw new Error("Delivery failed");
-            return true;
-          })
-          .catch(() => false);
-      }
-
-      /* Event Listeners */
-      document.getElementById("openFeedbackBtn").addEventListener("click", openFeedbackModal);
-      document.getElementById("closeFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
-      document.getElementById("cancelFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
-      document.getElementById("feedbackModalBackdrop").addEventListener("click", (e) => {
-        if (e.target.id === "feedbackModalBackdrop") closeFeedbackModal();
+        document.getElementById("scanStatus").textContent = `Looked up "${query}"`;
+        input.value = "";
+        openQtyModal(query, zone);
       });
 
-      document.querySelectorAll(".dock-btn").forEach((btn) => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      document.getElementById("toggleCamBtn").addEventListener("click", () => {
+        if (camStream) stopCameraScan();
+        else startCameraScan();
       });
 
       document.querySelectorAll(".chip").forEach((chip) => {
@@ -1651,273 +1613,323 @@
       });
 
       document.getElementById("inventoryList").addEventListener("click", (e) => {
-        const incId = e.target.closest("[data-inv-inc]")?.dataset.invInc;
-        const decId = e.target.closest("[data-inv-dec]")?.dataset.invDec;
-        const delId = e.target.closest("[data-inv-del]")?.dataset.invDel;
+        const flippLink = e.target.closest("[data-flipp-item]");
+        if (flippLink) {
+          e.preventDefault();
+          openFlippSearch(flippLink.dataset.flippItem);
+          return;
+        }
+        const decBtn = e.target.closest("[data-inv-dec]");
+        const incBtn = e.target.closest("[data-inv-inc]");
+        const delBtn = e.target.closest("[data-inv-del]");
 
-        if (incId) {
-          const item = state.inventory.find((i) => i.id === incId);
+        if (decBtn) {
+          const item = state.inventory.find((i) => i.id === decBtn.dataset.invDec);
+          if (item && item.qty > 0) {
+            item.qty -= 1;
+            saveState();
+            renderInventory();
+          }
+        } else if (incBtn) {
+          const item = state.inventory.find((i) => i.id === incBtn.dataset.invInc);
           if (item) {
             item.qty += 1;
             saveState();
             renderInventory();
-            renderAlerts();
           }
-        } else if (decId) {
-          const item = state.inventory.find((i) => i.id === decId);
-          if (item && item.qty > 0) {
-            item.qty -= 1;
-            saveState();
-            renderInventory();
-            renderAlerts();
-          }
-        } else if (delId) {
-          state.inventory = state.inventory.filter((i) => i.id !== delId);
+        } else if (delBtn) {
+          state.inventory = state.inventory.filter((i) => i.id !== delBtn.dataset.invDel);
           saveState();
           renderInventory();
-          renderAlerts();
-          renderFlyerDeals();
-          showToast("Removed from inventory");
+          showToast("Item removed");
         }
-      });
-
-      document.getElementById("lookupForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        openQtyModal(
-          document.getElementById("lookupInput").value,
-          document.getElementById("lookupZone").value
-        );
-      });
-
-      document.getElementById("toggleCamBtn").addEventListener("click", toggleCameraScan);
-
-      /* Quantity Modal Listeners */
-      document.getElementById("modalDecQtyBtn").addEventListener("click", () => {
-        modalQty = Math.max(1, modalQty - 1);
-        document.getElementById("modalQtyDisplay").textContent = String(modalQty);
-      });
-
-      document.getElementById("modalIncQtyBtn").addEventListener("click", () => {
-        modalQty += 1;
-        document.getElementById("modalQtyDisplay").textContent = String(modalQty);
-      });
-
-      document.getElementById("modalItemName").addEventListener("input", (e) => {
-        updateModalFlyerNote(e.target.value);
-      });
-
-      document.getElementById("saveQtyModalBtn").addEventListener("click", saveQtyModal);
-      document.getElementById("closeQtyModalBtn").addEventListener("click", closeQtyModal);
-      document.getElementById("cancelQtyModalBtn").addEventListener("click", closeQtyModal);
-
-      document.getElementById("qtyModalBackdrop").addEventListener("click", (e) => {
-        if (e.target.id === "qtyModalBackdrop") closeQtyModal();
-      });
-
-      /* Alerts, Shopping & Flyer Listeners */
-      document.getElementById("enablePushBtn").addEventListener("click", async () => {
-        const topAlert = getAlerts()[0];
-        const sampleMsg = topAlert
-          ? `${topAlert.name}: ${topAlert.label}`
-          : "No expiring or low items right now.";
-
-        if (!("Notification" in window)) {
-          triggerNotification("Alerts", sampleMsg);
-          return;
-        }
-
-        if (Notification.permission === "granted") {
-          triggerNotification("Alerts", sampleMsg);
-          return;
-        }
-
-        if (Notification.permission === "default") {
-          const perm = await Notification.requestPermission();
-          if (perm === "granted") {
-            triggerNotification("Alerts Enabled", sampleMsg);
-            return;
-          }
-        }
-
-        triggerNotification("Alerts", sampleMsg);
       });
 
       document.getElementById("alertsList").addEventListener("click", (e) => {
+        const useBtn = e.target.closest("[data-alert-use]");
         const shopBtn = e.target.closest("[data-alert-shop]");
-        if (shopBtn) {
-          addShoppingItem(shopBtn.dataset.alertShop, shopBtn.dataset.alertZone);
-          return;
-        }
 
-        const useId = e.target.closest("[data-alert-use]")?.dataset.alertUse;
-        if (useId) {
-          const item = state.inventory.find((i) => i.id === useId);
+        if (useBtn) {
+          const item = state.inventory.find((i) => i.id === useBtn.dataset.alertUse);
           if (item && item.qty > 0) {
             item.qty -= 1;
             saveState();
-            renderInventory();
             renderAlerts();
-            showToast(`Marked 1 ${item.name} as used`);
+            renderInventory();
+            showToast(`Used 1 ${item.name}`);
+          }
+        } else if (shopBtn) {
+          const name = shopBtn.dataset.alertShop;
+          const zone = shopBtn.dataset.alertZone || "Fridge";
+          const exists = state.shopping.some(
+            (s) => !s.done && s.name.toLowerCase() === name.toLowerCase()
+          );
+          if (!exists) {
+            state.shopping.unshift({ id: "shop-" + Date.now(), name, zone, done: false });
+            saveState();
+            renderShopping();
+            showToast(`Added ${name} to shopping list`);
+          } else {
+            showToast(`${name} is already on your list`);
           }
         }
+      });
+
+      document.getElementById("shopForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("shopName");
+        const name = input.value.trim();
+        const zone = document.getElementById("shopZone").value;
+        if (!name) return;
+        state.shopping.unshift({ id: "shop-" + Date.now(), name, zone, done: false });
+        input.value = "";
+        saveState();
+        renderShopping();
+        showToast(`Added ${name}`);
       });
 
       document.getElementById("quickShopPills").addEventListener("click", (e) => {
         const pill = e.target.closest("[data-quick-shop]");
         if (!pill) return;
-        addShoppingItem(pill.dataset.quickShop, pill.dataset.quickZone);
+        const name = pill.dataset.quickShop;
+        const zone = pill.dataset.quickZone || "Fridge";
+        const exists = state.shopping.some(
+          (s) => !s.done && s.name.toLowerCase() === name.toLowerCase()
+        );
+        if (!exists) {
+          state.shopping.unshift({ id: "shop-" + Date.now(), name, zone, done: false });
+          saveState();
+          renderShopping();
+          showToast(`Added ${name}`);
+        } else {
+          showToast(`${name} already on list`);
+        }
       });
 
-      document.getElementById("shopForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById("shopName");
-        const zoneSelect = document.getElementById("shopZone");
-        addShoppingItem(nameInput.value, zoneSelect.value);
-        nameInput.value = "";
-        nameInput.focus();
+      document.getElementById("shoppingList").addEventListener("click", (e) => {
+        const toggleBtn = e.target.closest("[data-shop-toggle]");
+        const delBtn = e.target.closest("[data-shop-del]");
+
+        if (toggleBtn) {
+          const row = state.shopping.find((s) => s.id === toggleBtn.dataset.shopToggle);
+          if (row) {
+            row.done = !row.done;
+            if (row.done) {
+              const inv = state.inventory.find(
+                (i) => i.name.toLowerCase() === row.name.toLowerCase()
+              );
+              if (inv) {
+                inv.qty += 1;
+                inv.days = Math.max(inv.days, 7);
+              } else {
+                state.inventory.unshift({
+                  id: "inv-" + Date.now(),
+                  name: row.name,
+                  code: "",
+                  zone: row.zone || "Fridge",
+                  qty: 1,
+                  days: 7
+                });
+              }
+              showToast(`Restocked ${row.name}`);
+            }
+            saveState();
+            renderShopping();
+            renderInventory();
+            renderAlerts();
+          }
+        } else if (delBtn) {
+          state.shopping = state.shopping.filter((s) => s.id !== delBtn.dataset.shopDel);
+          saveState();
+          renderShopping();
+        }
       });
 
       document.getElementById("addLowBtn").addEventListener("click", () => {
-        const lowItems = state.inventory.filter((i) => i.qty <= 1);
-        if (!lowItems.length) {
-          showToast("No low or out-of-stock items.");
-          return;
-        }
-        lowItems.forEach((item) => addShoppingItem(item.name, item.zone));
+        let added = 0;
+        state.inventory
+          .filter((i) => i.qty <= 1)
+          .forEach((item) => {
+            const exists = state.shopping.some(
+              (s) => !s.done && s.name.toLowerCase() === item.name.toLowerCase()
+            );
+            if (!exists) {
+              state.shopping.unshift({
+                id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                name: item.name,
+                zone: item.zone,
+                done: false
+              });
+              added += 1;
+            }
+          });
+        saveState();
+        renderShopping();
+        showToast(added ? `Added ${added} low-stock item${added === 1 ? "" : "s"}` : "No new low-stock items");
       });
 
       document.getElementById("clearDoneBtn").addEventListener("click", () => {
         state.shopping = state.shopping.filter((s) => !s.done);
         saveState();
         renderShopping();
-        renderFlyerDeals();
         showToast("Cleared completed items");
       });
 
-      document.getElementById("shoppingList").addEventListener("click", (e) => {
-        const toggleId = e.target.closest("[data-shop-toggle]")?.dataset.shopToggle;
-        const delId = e.target.closest("[data-shop-del]")?.dataset.shopDel;
+      document.getElementById("flyerSearchInput").addEventListener("input", renderFlyerDeals);
 
-        if (toggleId) {
-          const item = state.shopping.find((s) => s.id === toggleId);
-          if (item) {
-            const becomingDone = !item.done;
-            item.done = becomingDone;
-
-            if (becomingDone) {
-              const invMatch = state.inventory.find(
-                (inv) => inv.name.toLowerCase() === item.name.toLowerCase()
-              );
-              if (invMatch) {
-                invMatch.qty += 1;
-                showToast(`Restocked +1 ${invMatch.name} in ${invMatch.zone}`);
-              } else {
-                state.inventory.unshift({
-                  id: "inv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-                  name: item.name,
-                  code: "",
-                  zone: item.zone || "Fridge",
-                  qty: 1,
-                  days: item.zone === "Freezer" ? 45 : item.zone === "Pantry" ? 90 : 7
-                });
-                showToast(`Added ${item.name} to ${item.zone}`);
-              }
-            }
-
-            saveState();
-            renderInventory();
-            renderAlerts();
-            renderShopping();
-            renderFlyerDeals();
-          }
-        } else if (delId) {
-          state.shopping = state.shopping.filter((s) => s.id !== delId);
-          saveState();
-          renderShopping();
-          renderFlyerDeals();
+      document.getElementById("flyerDealsList").addEventListener("click", (e) => {
+        const flippLink = e.target.closest("[data-flipp-item]");
+        if (flippLink) {
+          e.preventDefault();
+          openFlippSearch(flippLink.dataset.flippItem);
+          return;
+        }
+        const clipBtn = e.target.closest("[data-clip-item]");
+        if (clipBtn) {
+          addShoppingItem(clipBtn.dataset.clipItem, clipBtn.dataset.clipZone);
         }
       });
-
-      document.getElementById("flyerSearchInput").addEventListener("input", renderFlyerDeals);
 
       document.getElementById("clipAllDealsBtn").addEventListener("click", () => {
         const scannedNames = state.inventory
           .map((i) => (i.name || "").trim().toLowerCase())
           .filter(Boolean);
-        const matchingDeals = FLYER_DEALS.filter((d) =>
-          scannedNames.some((n) => n.includes(d.item.toLowerCase()) || d.item.toLowerCase().includes(n))
-        );
-        if (!matchingDeals.length) {
-          showToast("Scan items first to unlock matching flyer deals.");
-          return;
-        }
-        let addedCount = 0;
-        matchingDeals.forEach((deal) => {
+        let added = 0;
+        FLYER_DEALS.forEach((deal) => {
+          const dName = deal.item.toLowerCase();
+          const matched = scannedNames.some((n) => n.includes(dName) || dName.includes(n));
+          if (!matched) return;
           const exists = state.shopping.some(
-            (s) => !s.done && s.name.toLowerCase() === deal.item.toLowerCase()
+            (s) => !s.done && s.name.toLowerCase() === dName
           );
           if (!exists) {
             state.shopping.unshift({
-              id: "sh-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+              id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
               name: deal.item,
-              zone: deal.zone || "Fridge",
+              zone: deal.zone,
               done: false
             });
-            addedCount += 1;
+            added += 1;
           }
         });
         saveState();
         renderShopping();
         renderFlyerDeals();
-        showToast(
-          addedCount > 0
-            ? `Added ${addedCount} flyer deal${addedCount === 1 ? "" : "s"} to Shopping`
-            : "All matching deals are already on your list"
-        );
+        showToast(added ? `Clipped ${added} flyer deal${added === 1 ? "" : "s"}` : "All matched deals already on list");
       });
+
+      /* Quantity Modal Controls */
+      document.getElementById("modalItemName").addEventListener("input", (e) => {
+        updateModalFlyerNote(e.target.value);
+      });
+      document.getElementById("modalDecQtyBtn").addEventListener("click", () => {
+        if (modalQty > 1) {
+          modalQty -= 1;
+          document.getElementById("modalQtyDisplay").textContent = String(modalQty);
+        }
+      });
+      document.getElementById("modalIncQtyBtn").addEventListener("click", () => {
+        modalQty += 1;
+        document.getElementById("modalQtyDisplay").textContent = String(modalQty);
+      });
+      document.getElementById("saveQtyModalBtn").addEventListener("click", saveModalItem);
+      document.getElementById("closeQtyModalBtn").addEventListener("click", closeQtyModal);
+      document.getElementById("cancelQtyModalBtn").addEventListener("click", closeQtyModal);
+      document.getElementById("qtyModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeQtyModal();
+      });
+
+      /* Feedback Modal Controls */
+      function renderFeedbackHistory() {
+        const list = document.getElementById("feedbackHistoryList");
+        if (!state.feedback.length) {
+          list.innerHTML = "";
+          return;
+        }
+        list.innerHTML = state.feedback
+          .slice(0, 5)
+          .map(
+            (f) => `
+            <div class="item-card" style="padding: 8px 10px;">
+              <div class="item-main">
+                <div class="item-title" style="font-size: 0.82rem;">${escapeHtml(f.rating)} ★</div>
+                <div class="item-meta">${escapeHtml(f.note || "No note")}</div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function openFeedbackModal() {
+        renderFeedbackHistory();
+        document.getElementById("feedbackModalBackdrop").classList.add("open");
+      }
+
+      function closeFeedbackModal() {
+        document.getElementById("feedbackModalBackdrop").classList.remove("open");
+      }
+
+      document.getElementById("openFeedbackBtn").addEventListener("click", openFeedbackModal);
+      document.getElementById("closeFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("cancelFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("feedbackModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeFeedbackModal();
+      });
+
       document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const rating = document.getElementById("feedbackRating").value;
-        const note = document.getElementById("feedbackNote").value.trim() || "Quick rating only";
-
-        const submitBtn = e.target.querySelector('button[type="submit"]');
-        const originalText = submitBtn ? submitBtn.textContent : "Send";
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Sending...";
-        }
-
-        const delivered = await dispatchFeedbackEmail(rating, note);
-
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = originalText;
-        }
+        const note = document.getElementById("feedbackNote").value.trim();
 
         state.feedback.unshift({
-          id: "fb-" + Date.now(),
           rating,
-          note
+          note,
+          ts: Date.now()
         });
         saveState();
         document.getElementById("feedbackNote").value = "";
-        renderFeedbackHistory();
         closeFeedbackModal();
-        showToast(delivered ? "Feedback sent!" : "Feedback saved!");
-      });
+        showToast("Thanks for your feedback!");
 
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          closeQtyModal();
-          closeFeedbackModal();
+        try {
+          const body = new URLSearchParams();
+          body.append("rating", `${rating} / 5`);
+          body.append("message", note || "(No note)");
+          body.append("_subject", `StockBlock Feedback (${rating}★)`);
+          body.append("_captcha", "false");
+          body.append("_url", window.location.href);
+          await fetch(FEEDBACK_ENDPOINT, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body
+          });
+        } catch (err) {
+          // Saved locally even if offline or blocked
         }
       });
 
-      // Initial render
+      /* Notifications & Bottom Dock */
+      document.getElementById("enablePushBtn").addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("Browser notifications not supported here");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          showToast("Alerts enabled");
+        } else {
+          showToast("Notifications blocked by browser");
+        }
+      });
+
+      document.querySelectorAll(".dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      /* Initial Render */
       renderInventory();
-      renderAlerts();
-      renderShopping();
-      renderFlyerDeals();
+      updateAlertBadge();
     })();
   </script>
 </body>
