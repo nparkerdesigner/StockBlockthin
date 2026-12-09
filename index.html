@@ -46,6 +46,7 @@
       top: 0;
       z-index: 20;
       background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 12px 16px;
@@ -385,8 +386,17 @@
       color: var(--ink);
       border-radius: var(--radius-sm);
       padding: 11px 12px;
-      font-size: 0.92rem;
+      font-size: 16px;
       font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235c6e63' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
     }
 
     .input:focus,
@@ -511,6 +521,7 @@
       bottom: 0;
       z-index: 30;
       background: rgba(255, 255, 255, 0.95);
+      -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--line);
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
@@ -560,6 +571,7 @@
       inset: 0;
       z-index: 50;
       background: rgba(15, 23, 42, 0.45);
+      -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -653,13 +665,17 @@
         <form id="lookupForm" class="grid-2" style="margin-top: 10px;">
           <div class="field">
             <label for="lookupInput">Barcode or Product Name</label>
-            <input
-              id="lookupInput"
-              class="input"
-              type="text"
-              placeholder="e.g. 0067000107467 (Coke Zero), Milk..."
-              autocomplete="off"
-            />
+            <div style="display: flex; gap: 8px;">
+              <input
+                id="lookupInput"
+                class="input"
+                type="text"
+                placeholder="e.g. 0067000107467 (Coke Zero), Milk..."
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button type="submit" class="btn btn-soft">Scan</button>
+            </div>
           </div>
           <div class="field">
             <label for="lookupZone">Storage Zone</label>
@@ -867,11 +883,12 @@
     </button>
   </nav>
 
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
   <script>
     (function () {
-      const STORAGE_KEY = "stockblock_mvp_v4";
-
-      const DEFAULT_STATE = {
+      var STORAGE_KEY = "stockblock_mvp_v4";
+      var memoryFallback = null;
+      var DEFAULT_STATE = {
         zone: "All",
         inventory: [],
         shopping: [],
@@ -915,9 +932,9 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          var raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : memoryFallback;
           if (!raw) return cloneDefaultState();
-          const parsed = JSON.parse(raw);
+          var parsed = JSON.parse(raw);
           return {
             zone: parsed.zone || "All",
             inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
@@ -930,19 +947,23 @@
       }
 
       function saveState() {
+        var serialized = JSON.stringify(state);
+        memoryFallback = serialized;
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, serialized);
+          }
         } catch (err) {
-          // Ignore storage quota errors
+          // Safari Private Browsing / sandboxed iframe fallback
         }
       }
 
       function escapeHtml(str) {
         return String(str)
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;");
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function showToast(msg) {
@@ -1410,8 +1431,10 @@
       }
 
       /* Camera & Photo Barcode Scanning */
+      var zxingReader = null;
+
       async function toggleCameraScan() {
-        if (camStream) {
+        if (camStream || zxingReader) {
           stopCameraScan();
           document.getElementById("scanStatus").textContent = "Camera stopped.";
           return;
@@ -1419,30 +1442,34 @@
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           document.getElementById("scanStatus").textContent =
-            "Camera unavailable here. Type a barcode/name above & press Enter.";
+            "Camera requires HTTPS in Safari. Type a barcode/name above & press Enter.";
           return;
         }
 
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "environment" },
-            audio: false
-          });
-          const video = document.getElementById("camVideo");
-          video.srcObject = camStream;
-          await video.play();
-          document.getElementById("videoBox").classList.add("active");
-          document.getElementById("toggleCamBtn").textContent = "Stop Camera";
-          document.getElementById("scanStatus").textContent = "Point camera at a barcode...";
+          var video = document.getElementById("camVideo");
+          video.setAttribute("playsinline", "true");
+          video.setAttribute("autoplay", "true");
+          video.muted = true;
 
           if ("BarcodeDetector" in window) {
-            const detector = new window.BarcodeDetector();
-            camTimer = setInterval(async () => {
+            camStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" } },
+              audio: false
+            });
+            video.srcObject = camStream;
+            await video.play();
+            document.getElementById("videoBox").classList.add("active");
+            document.getElementById("toggleCamBtn").textContent = "Stop Camera";
+            document.getElementById("scanStatus").textContent = "Point camera at a barcode...";
+
+            var detector = new window.BarcodeDetector();
+            camTimer = setInterval(async function () {
               if (!camStream || video.readyState < 2) return;
               try {
-                const codes = await detector.detect(video);
+                var codes = await detector.detect(video);
                 if (codes && codes.length > 0 && codes[0].rawValue) {
-                  const code = codes[0].rawValue.trim();
+                  var code = codes[0].rawValue.trim();
                   stopCameraScan();
                   openQtyModal(code, document.getElementById("lookupZone").value);
                 }
@@ -1450,13 +1477,39 @@
                 // Keep scanning frames
               }
             }, 600);
+          } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+            document.getElementById("videoBox").classList.add("active");
+            document.getElementById("toggleCamBtn").textContent = "Stop Camera";
+            document.getElementById("scanStatus").textContent = "Point Safari camera at a barcode...";
+
+            zxingReader = new window.ZXing.BrowserMultiFormatReader();
+            zxingReader.decodeFromConstraints(
+              { video: { facingMode: { ideal: "environment" } }, audio: false },
+              video,
+              function (result, err) {
+                if (result && result.getText) {
+                  var detected = result.getText().trim();
+                  stopCameraScan();
+                  openQtyModal(detected, document.getElementById("lookupZone").value);
+                }
+              }
+            );
           } else {
+            camStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" } },
+              audio: false
+            });
+            video.srcObject = camStream;
+            await video.play();
+            document.getElementById("videoBox").classList.add("active");
+            document.getElementById("toggleCamBtn").textContent = "Stop Camera";
             document.getElementById("scanStatus").textContent =
-              "Camera active. BarcodeDetector isn't supported in this browser—type/paste barcode above & press Enter.";
+              "Camera active. Type or paste barcode above & press Enter.";
           }
         } catch (err) {
+          stopCameraScan();
           document.getElementById("scanStatus").textContent =
-            "Could not open camera. Type a barcode/name above & press Enter.";
+            "Safari blocked camera access (check HTTPS/permissions) — type barcode above & press Enter.";
         }
       }
 
@@ -1465,11 +1518,19 @@
           clearInterval(camTimer);
           camTimer = null;
         }
+        if (zxingReader) {
+          try {
+            zxingReader.reset();
+          } catch (e) {}
+          zxingReader = null;
+        }
         if (camStream) {
-          camStream.getTracks().forEach((t) => t.stop());
+          camStream.getTracks().forEach(function (t) {
+            t.stop();
+          });
           camStream = null;
         }
-        const video = document.getElementById("camVideo");
+        var video = document.getElementById("camVideo");
         if (video) video.srcObject = null;
         document.getElementById("videoBox").classList.remove("active");
         document.getElementById("toggleCamBtn").textContent = "Camera Scan";
