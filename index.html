@@ -40,7 +40,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -103,7 +102,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Yuka-style Score Header */
     .score-card {
       display: flex;
       align-items: center;
@@ -148,7 +146,6 @@
       margin-top: 2px;
     }
 
-    /* Filter Chips */
     .chips {
       display: flex;
       gap: 8px;
@@ -175,7 +172,6 @@
       border-color: var(--ink);
     }
 
-    /* Lists & Cards */
     .list {
       display: flex;
       flex-direction: column;
@@ -264,7 +260,6 @@
       color: #1e40af;
     }
 
-    /* Quantity Stepper & Actions */
     .qty-box {
       display: flex;
       align-items: center;
@@ -314,7 +309,6 @@
       background: #fff5f5;
     }
 
-    /* Buttons & Forms */
     .btn {
       border: none;
       border-radius: var(--radius-sm);
@@ -418,6 +412,10 @@
       margin-top: 10px;
     }
 
+    .scan-actions.cam-live {
+      grid-template-columns: 1fr 1fr;
+    }
+
     .video-box {
       display: none;
       margin-top: 12px;
@@ -518,7 +516,6 @@
       font-size: 0.9rem;
     }
 
-    /* Bottom Navigation Dock */
     .dock {
       position: fixed;
       left: 0;
@@ -570,7 +567,6 @@
       display: none;
     }
 
-    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -620,7 +616,6 @@
       margin-top: 4px;
     }
 
-    /* Toast Feedback */
     .toast {
       position: fixed;
       top: 66px;
@@ -661,7 +656,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <main class="container">
-    <!-- INVENTORY & INLINE SCAN VIEW -->
     <section class="view active" id="view-inventory" aria-label="Inventory and scan">
       <div class="card" style="padding: 13px 15px;">
         <div style="font-weight: 700; font-size: 0.96rem;">Quick Scan</div>
@@ -692,8 +686,9 @@
           </div>
         </form>
 
-        <div class="scan-actions">
+        <div class="scan-actions" id="scanActionsRow">
           <button type="button" class="btn btn-green" id="toggleCamBtn">Camera Scan</button>
+          <button type="button" class="btn btn-soft" id="snapCamBtn" style="display: none;">Capture Barcode</button>
         </div>
 
         <div class="video-box" id="videoBox">
@@ -721,7 +716,6 @@
       <div class="list" id="inventoryList"></div>
     </section>
 
-    <!-- SHOP & ALERTS VIEW -->
     <section class="view" id="view-shopalerts" aria-label="Shop and alerts">
       <div class="card" style="padding: 13px 15px;">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
@@ -794,7 +788,6 @@
     </section>
   </main>
 
-  <!-- QUANTITY MODAL AFTER SCAN -->
   <div class="modal-backdrop" id="qtyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qtyModalTitle">
     <div class="modal">
       <div class="modal-head">
@@ -843,7 +836,6 @@
     </div>
   </div>
 
-  <!-- FEEDBACK MODAL -->
   <div class="modal-backdrop" id="feedbackModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
     <div class="modal">
       <div class="modal-head">
@@ -879,7 +871,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION DOCK -->
   <nav class="dock" aria-label="Primary navigation">
     <button type="button" class="dock-btn active" data-tab="inventory" id="dock-inventory">Stock</button>
     <button type="button" class="dock-btn" data-tab="shopalerts" id="dock-shopalerts">
@@ -888,7 +879,7 @@
     </button>
   </nav>
 
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <script>
     (function () {
       var STORAGE_KEY = "stockblock_mvp_v4";
@@ -922,12 +913,18 @@
         { id: "d7", item: "Quaker Oats", store: "No Frills Flyer", price: "$3.49", save: "Save $1.00", valid: "Weekly", zone: "Pantry" }
       ];
 
+      const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/nparkerdesigner@gmail.com";
+
       let state = loadState();
       let modalQty = 1;
       let camStream = null;
       let camTimer = null;
+      let zxingReader = null;
+      let zxingCodeReader = null;
+      let camBusy = false;
+      let camFrames = 0;
       let toastTimer = null;
-      const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/nparkerdesigner@gmail.com";
+      let modalActive = false;
 
       function cloneDefaultState() {
         if (typeof structuredClone === "function") {
@@ -960,7 +957,7 @@
             window.localStorage.setItem(STORAGE_KEY, serialized);
           }
         } catch (err) {
-          // Safari Private Browsing / sandboxed iframe fallback
+          // Ignore storage restrictions
         }
       }
 
@@ -1125,12 +1122,8 @@
         const expiringCount = state.inventory.filter((i) => i.qty > 0 && i.days <= 3).length;
         const lowCount = state.inventory.filter((i) => i.qty <= 1).length;
 
-        let score = 100;
-        if (totalItems === 0) {
-          score = 100;
-        } else {
-          score = Math.max(15, 100 - expiringCount * 18 - lowCount * 12);
-        }
+        const score =
+          totalItems === 0 ? 100 : Math.max(15, 100 - expiringCount * 18 - lowCount * 12);
 
         const scoreEl = document.getElementById("healthScore");
         const labelEl = document.getElementById("healthLabel");
@@ -1145,7 +1138,8 @@
           labelEl.textContent = "Stock Health";
           summaryEl.textContent = "No items in stock yet. Scan above to add groceries.";
         } else {
-          labelEl.textContent = score >= 80 ? "Fresh & Balanced" : score >= 50 ? "Needs Attention" : "Urgent Check";
+          labelEl.textContent =
+            score >= 80 ? "Fresh & Balanced" : score >= 50 ? "Needs Attention" : "Urgent Check";
           summaryEl.textContent = `${totalItems} tracked • ${expiringCount} expiring soon • ${lowCount} low/empty`;
         }
 
@@ -1218,7 +1212,8 @@
           : "Everything fresh & stocked";
 
         if (!alerts.length) {
-          listEl.innerHTML = '<div class="empty" style="padding: 10px 6px; font-size: 0.84rem;">All clear — no expiring or low items.</div>';
+          listEl.innerHTML =
+            '<div class="empty" style="padding: 10px 6px; font-size: 0.84rem;">All clear — no expiring or low items.</div>';
           return;
         }
 
@@ -1348,13 +1343,16 @@
           .join("");
       }
 
-      /* Scan & Quantity Modal */
       async function openQtyModal(rawQuery, preferredZone) {
         const cleaned = (rawQuery || "").trim();
+        if (!cleaned) {
+          showToast("Enter a barcode or product name");
+          return;
+        }
         const catalogHit = lookupCatalogEntry(cleaned);
         const isNumericOnly = /^\d+$/.test(cleaned);
 
-        let name = cleaned || "Scanned Item";
+        let name = cleaned;
         let code = isNumericOnly ? cleaned : "";
         let zone = preferredZone || "Fridge";
         let days = zone === "Freezer" ? 45 : zone === "Pantry" ? 90 : 7;
@@ -1400,6 +1398,7 @@
           : `Scanned "${name}" (${zone})`;
 
         document.getElementById("qtyModalBackdrop").classList.add("open");
+        modalActive = true;
         setTimeout(() => {
           const nameInput = document.getElementById("modalItemName");
           nameInput.focus();
@@ -1416,7 +1415,7 @@
           if (
             remote &&
             remote.name &&
-            document.getElementById("qtyModalBackdrop").classList.contains("open") &&
+            modalActive &&
             nameInput.value.trim() === `Product #${cleaned}`
           ) {
             nameInput.value = remote.name;
@@ -1424,7 +1423,7 @@
             document.getElementById("qtyModalSub").textContent = "Found product — confirm quantity & zone";
             document.getElementById("scanStatus").textContent = `Scanned #${cleaned} → ${remote.name} (${zone})`;
             updateModalFlyerNote(remote.name);
-          } else if (document.getElementById("qtyModalBackdrop").classList.contains("open")) {
+          } else if (modalActive) {
             document.getElementById("qtyModalSub").textContent = "Not in online database — type product name below";
             document.getElementById("scanStatus").textContent = `Scanned #${cleaned} — no online match yet, type name in modal.`;
           }
@@ -1442,6 +1441,7 @@
       }
 
       function closeQtyModal() {
+        modalActive = false;
         document.getElementById("qtyModalBackdrop").classList.remove("open");
       }
 
@@ -1512,97 +1512,262 @@
         updateAlertBadge();
       }
 
-      /* Camera Barcode Scan */
+      function handleDetectedScan(rawCode) {
+        const code = String(rawCode || "").trim();
+        if (!code) return;
+        document.getElementById("scanStatus").textContent = `Scanned barcode: ${code}`;
+        stopCameraScan();
+        openQtyModal(code, document.getElementById("lookupZone").value);
+      }
+
+      function decodeCanvasWithZXing(targetCanvas) {
+        if (
+          typeof window.ZXing === "undefined" ||
+          !targetCanvas ||
+          targetCanvas.width < 10 ||
+          targetCanvas.height < 10
+        ) {
+          return null;
+        }
+
+        const zx = window.ZXing;
+
+        if (zx.BrowserMultiFormatReader) {
+          try {
+            if (!zxingReader) {
+              zxingReader = new zx.BrowserMultiFormatReader();
+            }
+            if (typeof zxingReader.decodeFromCanvas === "function") {
+              const res = zxingReader.decodeFromCanvas(targetCanvas);
+              const text = res && typeof res.getText === "function" ? res.getText() : res && res.text;
+              if (text) return String(text).trim();
+            }
+          } catch (err) {
+            // Fall through to MultiFormatReader
+          }
+        }
+
+        if (
+          zx.MultiFormatReader &&
+          zx.RGBLuminanceSource &&
+          zx.BinaryBitmap &&
+          zx.HybridBinarizer
+        ) {
+          try {
+            if (!zxingCodeReader) {
+              zxingCodeReader = new zx.MultiFormatReader();
+              if (zx.DecodeHintType && zx.BarcodeFormat) {
+                const hints = new Map();
+                hints.set(zx.DecodeHintType.TRY_HARDER, true);
+                hints.set(zx.DecodeHintType.POSSIBLE_FORMATS, [
+                  zx.BarcodeFormat.EAN_13,
+                  zx.BarcodeFormat.EAN_8,
+                  zx.BarcodeFormat.UPC_A,
+                  zx.BarcodeFormat.UPC_E,
+                  zx.BarcodeFormat.CODE_128,
+                  zx.BarcodeFormat.CODE_39,
+                  zx.BarcodeFormat.ITF,
+                  zx.BarcodeFormat.QR_CODE
+                ]);
+                zxingCodeReader.setHints(hints);
+              }
+            }
+            const tCtx = targetCanvas.getContext("2d", { willReadFrequently: true });
+            const w = targetCanvas.width;
+            const h = targetCanvas.height;
+            const imgData = tCtx.getImageData(0, 0, w, h);
+            const source = new zx.RGBLuminanceSource(imgData.data, w, h);
+            const bitmap = new zx.BinaryBitmap(new zx.HybridBinarizer(source));
+            const res = zxingCodeReader.decode(bitmap);
+            const text = res && typeof res.getText === "function" ? res.getText() : res && res.text;
+            if (text) return String(text).trim();
+          } catch (err) {
+            // NotFoundException is normal when no barcode is in view
+          }
+        }
+
+        return null;
+      }
+
+      async function detectFromVideoElement(video, detector, canvas, ctx, cropCanvas) {
+        if (!video || video.readyState < 2) return null;
+
+        if (detector && typeof detector.detect === "function") {
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              return String(codes[0].rawValue).trim();
+            }
+          } catch (err) {
+            // Fall through to ZXing
+          }
+        }
+
+        if (typeof window.ZXing !== "undefined") {
+          const vw = video.videoWidth || 1280;
+          const vh = video.videoHeight || 720;
+          if (vw > 0 && vh > 0) {
+            const maxW = 960;
+            const scale = vw > maxW ? maxW / vw : 1;
+            const cw = Math.round(vw * scale);
+            const ch = Math.round(vh * scale);
+            canvas.width = cw;
+            canvas.height = ch;
+            ctx.drawImage(video, 0, 0, cw, ch);
+
+            const fullHit = decodeCanvasWithZXing(canvas);
+            if (fullHit) return fullHit;
+
+            const crops = [
+              { sx: 0, sy: Math.round(ch * 0.2), sw: cw, sh: Math.round(ch * 0.6) },
+              { sx: Math.round(cw * 0.12), sy: Math.round(ch * 0.25), sw: Math.round(cw * 0.76), sh: Math.round(ch * 0.5) },
+              { sx: 0, sy: Math.round(ch * 0.35), sw: cw, sh: Math.round(ch * 0.3) }
+            ];
+
+            for (const c of crops) {
+              cropCanvas.width = Math.min(960, c.sw);
+              cropCanvas.height = Math.round((cropCanvas.width / c.sw) * c.sh);
+              const cCtx = cropCanvas.getContext("2d", { willReadFrequently: true });
+              cCtx.drawImage(canvas, c.sx, c.sy, c.sw, c.sh, 0, 0, cropCanvas.width, cropCanvas.height);
+              const cropHit = decodeCanvasWithZXing(cropCanvas);
+              if (cropHit) return cropHit;
+            }
+          }
+        }
+
+        return null;
+      }
+
       async function startCameraScan() {
         const statusEl = document.getElementById("scanStatus");
         const videoBox = document.getElementById("videoBox");
         const video = document.getElementById("camVideo");
         const btn = document.getElementById("toggleCamBtn");
+        const snapBtn = document.getElementById("snapCamBtn");
+        const actionsRow = document.getElementById("scanActionsRow");
+
+        stopCameraScan();
+        camFrames = 0;
+        camBusy = false;
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          statusEl.textContent = "Camera not supported here. Type barcode or item name above.";
+          statusEl.textContent = "Camera not supported in this browser/context. Type barcode or item name above.";
           return;
         }
 
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "environment" },
-            audio: false
-          });
+          video.setAttribute("playsinline", "true");
+          video.setAttribute("autoplay", "true");
+          video.muted = true;
+
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+              },
+              audio: false
+            });
+          } catch (err) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false
+            });
+          }
+
+          camStream = stream;
           video.srcObject = camStream;
           await video.play();
           videoBox.classList.add("active");
           btn.textContent = "Stop Camera";
+          if (snapBtn) snapBtn.style.display = "inline-flex";
+          if (actionsRow) actionsRow.classList.add("cam-live");
 
-          const hasNativeDetector = "BarcodeDetector" in window;
-          const hasZXing = typeof window.ZXing !== "undefined" && window.ZXing.BrowserMultiFormatReader;
-
-          if (hasNativeDetector) {
-            const detector = new window.BarcodeDetector({
-              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "qr_code"]
-            });
-            statusEl.textContent = "Point camera at a barcode...";
-            camTimer = setInterval(async () => {
-              if (!camStream) return;
+          let detector = null;
+          if ("BarcodeDetector" in window) {
+            try {
+              detector = new window.BarcodeDetector({
+                formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"]
+              });
+            } catch (err) {
               try {
-                const codes = await detector.detect(video);
-                if (codes && codes.length > 0 && codes[0].rawValue) {
-                  const raw = codes[0].rawValue.trim();
-                  statusEl.textContent = `Scanned barcode: ${raw}`;
-                  stopCameraScan();
-                  openQtyModal(raw, document.getElementById("lookupZone").value);
-                }
-              } catch (err) {
-                // Ignore transient frame errors
+                detector = new window.BarcodeDetector();
+              } catch (err2) {
+                detector = null;
               }
-            }, 450);
-          } else if (hasZXing) {
-            statusEl.textContent = "Point camera at a barcode...";
-            const codeReader = new window.ZXing.BrowserMultiFormatReader();
-            const canvas = document.createElement("canvas");
-            const ctx = canvas.getContext("2d");
-            camTimer = setInterval(() => {
-              if (!camStream || video.readyState < 2) return;
-              try {
-                canvas.width = video.videoWidth || 640;
-                canvas.height = video.videoHeight || 480;
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                const result = codeReader.decodeFromCanvas
-                  ? codeReader.decodeFromCanvas(canvas)
-                  : null;
-                if (result && result.text) {
-                  const raw = String(result.text).trim();
-                  statusEl.textContent = `Scanned barcode: ${raw}`;
-                  stopCameraScan();
-                  openQtyModal(raw, document.getElementById("lookupZone").value);
-                }
-              } catch (err) {
-                // No barcode in current frame
-              }
-            }, 500);
-          } else {
-            statusEl.textContent =
-              "Camera preview active. Type barcode or product name above and tap Scan.";
+            }
           }
+
+          const hasZXing = typeof window.ZXing !== "undefined";
+          if (!detector && !hasZXing) {
+            statusEl.textContent =
+              "Camera opened, but no barcode decoder is available here. Type barcode above and tap Scan.";
+            return;
+          }
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          const cropCanvas = document.createElement("canvas");
+          statusEl.textContent = "Camera live — hold barcode steady in frame...";
+
+          camTimer = setInterval(async () => {
+            if (!camStream || camBusy) return;
+            camBusy = true;
+            try {
+              camFrames += 1;
+              const code = await detectFromVideoElement(video, detector, canvas, ctx, cropCanvas);
+              if (code) {
+                handleDetectedScan(code);
+                return;
+              }
+              if (camFrames % 4 === 0 && camStream) {
+                const engineLabel =
+                  detector && hasZXing ? "BarcodeDetector + ZXing" : detector ? "BarcodeDetector" : "ZXing";
+                statusEl.textContent = `Scanning (${engineLabel}, frame #${camFrames}) — hold barcode steady & well-lit`;
+              }
+            } catch (err) {
+              if (camStream) {
+                statusEl.textContent = `Scan error: ${err && err.message ? err.message : "frame read failed"}`;
+              }
+            } finally {
+              camBusy = false;
+            }
+          }, 250);
         } catch (err) {
-          statusEl.textContent = "Camera permission blocked. Type barcode or name above.";
+          stopCameraScan();
+          const reason = err && err.message ? ` (${err.message})` : "";
+          statusEl.textContent = `Camera unavailable${reason}. Type barcode or item name above.`;
         }
       }
 
       function stopCameraScan() {
         clearInterval(camTimer);
         camTimer = null;
+        camBusy = false;
+        zxingCodeReader = null;
+        if (zxingReader) {
+          try {
+            zxingReader.reset();
+          } catch (err) {}
+          zxingReader = null;
+        }
         if (camStream) {
           camStream.getTracks().forEach((t) => t.stop());
           camStream = null;
         }
         const video = document.getElementById("camVideo");
         if (video) video.srcObject = null;
+        const snapBtn = document.getElementById("snapCamBtn");
+        const toggleBtn = document.getElementById("toggleCamBtn");
+        const actionsRow = document.getElementById("scanActionsRow");
+        if (snapBtn) snapBtn.style.display = "none";
+        if (actionsRow) actionsRow.classList.remove("cam-live");
         document.getElementById("videoBox").classList.remove("active");
-        document.getElementById("toggleCamBtn").textContent = "Camera Scan";
+        if (toggleBtn) toggleBtn.textContent = "Camera Scan";
       }
 
-      /* Event Wiring */
       document.getElementById("lookupForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const input = document.getElementById("lookupInput");
@@ -1613,14 +1778,43 @@
           input.focus();
           return;
         }
-        document.getElementById("scanStatus").textContent = `Looked up "${query}"`;
+        document.getElementById("scanStatus").textContent = `Scanning "${query}"...`;
         input.value = "";
         openQtyModal(query, zone);
       });
 
       document.getElementById("toggleCamBtn").addEventListener("click", () => {
-        if (camStream) stopCameraScan();
+        if (camStream || zxingReader) stopCameraScan();
         else startCameraScan();
+      });
+
+      document.getElementById("snapCamBtn").addEventListener("click", async () => {
+        const video = document.getElementById("camVideo");
+        const statusEl = document.getElementById("scanStatus");
+        if (!camStream || !video || video.readyState < 2) {
+          showToast("Start Camera Scan first");
+          return;
+        }
+        let detector = null;
+        if ("BarcodeDetector" in window) {
+          try {
+            detector = new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"]
+            });
+          } catch (err) {
+            detector = new window.BarcodeDetector();
+          }
+        }
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const cropCanvas = document.createElement("canvas");
+        const code = await detectFromVideoElement(video, detector, canvas, ctx, cropCanvas);
+        if (code) {
+          handleDetectedScan(code);
+        } else {
+          statusEl.textContent = "No barcode read in snapshot — move closer/farther or type code above.";
+          showToast("No barcode detected in frame");
+        }
       });
 
       document.querySelectorAll(".chip").forEach((chip) => {
@@ -1678,19 +1872,7 @@
             showToast(`Used 1 ${item.name}`);
           }
         } else if (shopBtn) {
-          const name = shopBtn.dataset.alertShop;
-          const zone = shopBtn.dataset.alertZone || "Fridge";
-          const exists = state.shopping.some(
-            (s) => !s.done && s.name.toLowerCase() === name.toLowerCase()
-          );
-          if (!exists) {
-            state.shopping.unshift({ id: "shop-" + Date.now(), name, zone, done: false });
-            saveState();
-            renderShopping();
-            showToast(`Added ${name} to shopping list`);
-          } else {
-            showToast(`${name} is already on your list`);
-          }
+          addShoppingItem(shopBtn.dataset.alertShop, shopBtn.dataset.alertZone || "Fridge");
         }
       });
 
@@ -1700,29 +1882,14 @@
         const name = input.value.trim();
         const zone = document.getElementById("shopZone").value;
         if (!name) return;
-        state.shopping.unshift({ id: "shop-" + Date.now(), name, zone, done: false });
+        addShoppingItem(name, zone);
         input.value = "";
-        saveState();
-        renderShopping();
-        showToast(`Added ${name}`);
       });
 
       document.getElementById("quickShopPills").addEventListener("click", (e) => {
         const pill = e.target.closest("[data-quick-shop]");
         if (!pill) return;
-        const name = pill.dataset.quickShop;
-        const zone = pill.dataset.quickZone || "Fridge";
-        const exists = state.shopping.some(
-          (s) => !s.done && s.name.toLowerCase() === name.toLowerCase()
-        );
-        if (!exists) {
-          state.shopping.unshift({ id: "shop-" + Date.now(), name, zone, done: false });
-          saveState();
-          renderShopping();
-          showToast(`Added ${name}`);
-        } else {
-          showToast(`${name} already on list`);
-        }
+        addShoppingItem(pill.dataset.quickShop, pill.dataset.quickZone || "Fridge");
       });
 
       document.getElementById("shoppingList").addEventListener("click", (e) => {
@@ -1837,7 +2004,6 @@
         showToast(added ? `Clipped ${added} flyer deal${added === 1 ? "" : "s"}` : "All matched deals already on list");
       });
 
-      /* Quantity Modal Controls */
       document.getElementById("modalItemName").addEventListener("input", (e) => {
         updateModalFlyerNote(e.target.value);
       });
@@ -1858,7 +2024,6 @@
         if (e.target === e.currentTarget) closeQtyModal();
       });
 
-      /* Feedback Modal Controls */
       function renderFeedbackHistory() {
         const list = document.getElementById("feedbackHistoryList");
         if (!state.feedback.length) {
@@ -1928,7 +2093,6 @@
         }
       });
 
-      /* Notifications & Bottom Dock */
       document.getElementById("enablePushBtn").addEventListener("click", async () => {
         if (!("Notification" in window)) {
           showToast("Browser notifications not supported here");
@@ -1946,7 +2110,6 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      /* Initial Render */
       renderInventory();
       updateAlertBadge();
     })();
