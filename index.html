@@ -1,1977 +1,2307 @@
-
+\\`\\`\\`html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
-<title>StockBlock — Smart Inventory</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockBlock — Inventory &amp; Smart Grocery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --ink: #090d16;
+      --ink-secondary: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --slate-pill: #f1f5f9;
+      --slate-pill-ink: #334155;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow-sm: 0 1px 2px rgba(9, 13, 22, 0.04);
+      --shadow: 0 8px 24px -6px rgba(9, 13, 22, 0.07), 0 2px 6px -2px rgba(9, 13, 22, 0.04);
+    }
 
-<style>
-:root {
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --surface-soft: #f8f9fb;
-  --ink: #202631;
-  --muted: #687385;
-  --line: #e3e7ed;
-  --blue: #3978d5;
-  --blue-dark: #2864bd;
-  --blue-soft: #edf3fc;
-  --green: #16834a;
-  --green-soft: #e8f5ed;
-  --amber: #bd8121;
-  --amber-soft: #fff4df;
-  --red: #d9535d;
-  --red-soft: #fcebed;
-  --radius: 16px;
-  --radius-sm: 11px;
-  --shadow: 0 2px 12px rgba(25,35,50,.045);
-}
+    * {
+      box-sizing: border-box;
+    }
 
-* { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 96px;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
 
-html { scroll-behavior: smooth; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  padding-bottom: 100px;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: Inter, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  letter-spacing: -.015em;
-}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
 
-button, input, select, textarea { font: inherit; }
-button { -webkit-tap-highlight-color: transparent; }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      box-shadow: 0 2px 6px rgba(9, 13, 22, 0.18);
+    }
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  background: rgba(255,255,255,.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
-}
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0;
+    }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 1.08rem;
-  font-weight: 800;
-  letter-spacing: -.045em;
-}
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-.brand-dot {
-  width: 29px;
-  height: 29px;
-  border-radius: 9px;
-  background: var(--ink);
-  position: relative;
-  box-shadow: none;
-}
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
 
-.brand-dot:after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 2px solid white;
-  border-radius: 3px;
-  left: 7.5px;
-  top: 7.5px;
-}
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-.top-actions { display: flex; align-items: center; gap: 8px; }
+    .view.active {
+      display: flex;
+    }
 
-.container {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 20px 16px 24px;
-}
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
 
-.view { display: none; flex-direction: column; gap: 15px; }
-.view.active { display: flex; }
+    .section-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
 
-.card {
-  padding: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
+    .score-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
+    }
 
-.score-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
+    .score-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+      border: 3.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
 
-.score-ring {
-  width: 68px;
-  height: 68px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border: 4px solid var(--blue);
-  border-radius: 50%;
-  background: var(--blue-soft);
-  color: #245ba9;
-  font-size: 1.25rem;
-  font-weight: 800;
-}
+    .score-ring.warn {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: #92400e;
+    }
 
-.score-ring.warn {
-  border-color: var(--amber);
-  background: var(--amber-soft);
-  color: #946313;
-}
+    .score-ring.bad {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #991b1b;
+    }
 
-.score-ring.bad {
-  border-color: var(--red);
-  background: var(--red-soft);
-  color: #a52e38;
-}
+    .score-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
 
-.score-title { font-size: 1rem; font-weight: 750; }
-.score-sub { margin-top: 4px; color: var(--muted); font-size: .83rem; line-height: 1.5; }
+    .score-sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
 
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar { display: none; }
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
 
-.chip {
-  flex-shrink: 0;
-  padding: 9px 15px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: white;
-  color: var(--muted);
-  font-size: .83rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition: .18s ease;
-}
+    .metric-box {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
 
-.chip.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: white;
-}
+    .metric-val {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
 
-.list { display: flex; flex-direction: column; gap: 9px; }
+    .metric-lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
 
-.item-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: white;
-  transition: border-color .18s ease, box-shadow .18s ease;
-}
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
 
-.item-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 3px 12px rgba(25,35,50,.045);
-}
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
 
-.item-main { min-width: 0; flex: 1; }
-.item-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-size: .94rem;
-  font-weight: 720;
-  line-height: 1.4;
-}
-.item-meta { margin-top: 4px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .chip:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 999px;
-  font-size: .69rem;
-  font-weight: 750;
-  white-space: nowrap;
-}
+    .chip.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      box-shadow: 0 2px 8px rgba(9, 13, 22, 0.16);
+    }
 
-.pill.good { background: var(--green-soft); color: var(--green); }
-.pill.warn { background: var(--amber-soft); color: #946313; }
-.pill.bad { background: var(--red-soft); color: #a52e38; }
-.pill.info { background: var(--blue-soft); color: #245ba9; }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-.flyer-chip {
-  display: inline-flex;
-  margin-top: 7px;
-  padding: 5px 9px;
-  border-radius: 7px;
-  background: var(--blue-soft);
-  color: #245ba9;
-  font-size: .73rem;
-  font-weight: 700;
-  text-decoration: none;
-}
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
 
-.qty-box { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .item-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 4px 12px rgba(9, 13, 22, 0.05);
+      transform: translateY(-1px);
+    }
 
-.qty-btn {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #f6f7f9;
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 750;
-  cursor: pointer;
-  transition: .15s ease;
-}
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
 
-.qty-btn:hover { background: var(--blue-soft); border-color: #c7d8f2; }
-.qty-val { min-width: 23px; text-align: center; font-size: .9rem; font-weight: 800; }
+    .item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
 
-.icon-btn {
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: white;
-  color: var(--muted);
-  font-size: .8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.icon-btn:hover { color: var(--red); border-color: #f2c6ca; background: #fff8f8; }
+    .item-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 11px 15px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  font-size: .87rem;
-  font-weight: 720;
-  cursor: pointer;
-  transition: background .16s ease, transform .12s ease, box-shadow .16s ease;
-}
+    .flyer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
 
-.btn:active { transform: scale(.98); }
+    .flyer-chip:hover {
+      background: #dbeafe;
+    }
 
-.btn-green {
-  background: var(--blue);
-  color: white;
-}
-.btn-green:hover { background: var(--blue-dark); box-shadow: 0 3px 10px rgba(57,120,213,.18); }
+    .pill {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
 
-.btn-soft {
-  border-color: var(--line);
-  background: #f7f8fa;
-  color: #344054;
-}
-.btn-soft:hover { background: #edf0f4; }
+    .pill.good {
+      background: var(--slate-pill);
+      color: var(--slate-pill-ink);
+      border: 1px solid var(--line);
+    }
 
-.btn-sm { padding: 8px 11px; border-radius: 9px; font-size: .78rem; }
+    .pill.warn {
+      background: var(--amber-soft);
+      color: #92400e;
+    }
 
-.grid-2 { display: grid; grid-template-columns: 1.4fr .8fr; gap: 11px; }
+    .pill.bad {
+      background: var(--red-soft);
+      color: #991b1b;
+    }
 
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field label { color: var(--muted); font-size: .76rem; font-weight: 700; }
+    .pill.info {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+    }
 
-.input, .select, .textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: white;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 16px;
-  outline: none;
-  transition: border-color .16s ease, box-shadow .16s ease;
-}
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
 
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23687385' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-}
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s ease;
+    }
 
-.input:focus, .select:focus, .textarea:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(57,120,213,.12);
-}
+    .qty-btn:hover {
+      background: var(--surface-hover);
+    }
 
-.scan-actions { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 11px; }
-.scan-actions.cam-live { grid-template-columns: 1fr 1fr; }
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
 
-.video-box {
-  display: none;
-  margin-top: 13px;
-  overflow: hidden;
-  border: 1px solid #303947;
-  border-radius: 13px;
-  background: #111827;
-}
-.video-box.active { display: block; }
-.video-box video { display: block; width: 100%; max-height: 300px; object-fit: cover; }
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
 
-.status-note {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #f7f8fa;
-  color: var(--muted);
-  font-size: .8rem;
-  line-height: 1.5;
-}
+    .icon-btn:hover {
+      color: var(--red);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
 
-.shop-form {
-  display: grid;
-  grid-template-columns: 1fr 115px auto;
-  align-items: end;
-  gap: 9px;
-}
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 15px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
 
-.deal-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #e0e7f1;
-  border-radius: 13px;
-  background: #f8faff;
-}
+    .btn:active {
+      transform: scale(0.985);
+    }
 
-.price-tag {
-  display: inline-flex;
-  padding: 4px 8px;
-  border-radius: 7px;
-  background: var(--blue);
-  color: white;
-  font-size: .74rem;
-  font-weight: 800;
-}
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
 
-.quick-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
 
-.quick-pill {
-  padding: 6px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #f7f8fa;
-  color: #475467;
-  font-size: .75rem;
-  font-weight: 680;
-  cursor: pointer;
-}
-.quick-pill:hover { border-color: #b9cdec; background: var(--blue-soft); color: #245ba9; }
+    .btn-dark {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(9, 13, 22, 0.18);
+    }
 
-.empty { padding: 26px 12px; color: var(--muted); text-align: center; font-size: .87rem; line-height: 1.5; }
+    .btn-dark:hover {
+      background: var(--ink-secondary);
+    }
 
-.dock {
-  position: fixed;
-  z-index: 30;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 8px;
-  padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: rgba(255,255,255,.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      border: 1px solid var(--line);
+    }
 
-.dock-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 11px 8px;
-  border: none;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--muted);
-  font-size: .83rem;
-  font-weight: 720;
-  cursor: pointer;
-}
-.dock-btn.active { background: var(--blue-soft); color: var(--blue); }
+    .btn-soft:hover {
+      background: var(--surface-hover);
+    }
 
-.badge-count {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: var(--red);
-  color: white;
-  font-size: .68rem;
-  font-weight: 800;
-}
-.badge-count.hidden { display: none; }
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.79rem;
+      border-radius: 9px;
+    }
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15,23,42,.48);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-.modal-backdrop.open { display: flex; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
 
-.modal {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  width: 100%;
-  max-width: 430px;
-  max-height: min(90vh, 720px);
-  overflow-y: auto;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: white;
-  box-shadow: 0 22px 65px rgba(15,23,42,.2);
-}
+    @media (min-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1.45fr 0.75fr;
+      }
+    }
 
-.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.modal-title { font-size: 1.05rem; font-weight: 800; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
 
-.toast {
-  position: fixed;
-  z-index: 60;
-  top: 70px;
-  left: 50%;
-  max-width: calc(100vw - 28px);
-  padding: 11px 17px;
-  border-radius: 999px;
-  background: #202631;
-  color: white;
-  font-size: .82rem;
-  font-weight: 650;
-  text-align: center;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%,-10px);
-  transition: opacity .2s ease, transform .2s ease;
-  box-shadow: 0 8px 25px rgba(15,23,42,.2);
-}
-.toast.show { opacity: 1; transform: translate(-50%,0); }
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
 
-button:focus-visible, a:focus-visible {
-  outline: 3px solid rgba(57,120,213,.35);
-  outline-offset: 2px;
-}
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
 
-@media (max-width: 560px) {
-  .container { padding: 14px 12px 22px; }
-  .card { padding: 15px; }
-  .grid-2 { grid-template-columns: 1fr; }
-  .shop-form { grid-template-columns: 1fr 1fr; }
-  .shop-form button[type="submit"] { grid-column: 1 / -1; }
-  .deal-card { align-items: flex-start; flex-direction: column; }
-  .deal-card > div:last-child { width: 100%; }
-  .deal-card .btn { flex: 1; }
-  .item-card { padding: 12px; }
-  .qty-box { gap: 4px; }
-  .qty-btn { width: 32px; height: 32px; }
-  .score-ring { width: 62px; height: 62px; }
-}
+    .select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-  }
-}
-</style>
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .scan-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .scanner-modal {
+      max-width: 440px;
+      gap: 12px;
+    }
+
+    .scanner-stage {
+      position: relative;
+      width: 100%;
+      min-height: 250px;
+      max-height: 310px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #090d16;
+      border: 2px solid #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18), 0 12px 28px rgba(9, 13, 22, 0.28);
+    }
+
+    .scanner-stage video {
+      width: 100%;
+      height: 265px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .scanner-frame-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, transparent 42%, rgba(9, 13, 22, 0.45) 100%);
+    }
+
+    .scanner-outline {
+      position: relative;
+      width: 78%;
+      height: 62%;
+      border-radius: 14px;
+      border: 1.5px solid rgba(96, 165, 250, 0.55);
+      box-shadow: inset 0 0 18px rgba(59, 130, 246, 0.22);
+      overflow: hidden;
+    }
+
+    .scanner-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: #3b82f6;
+      border-style: solid;
+      border-width: 0;
+    }
+
+    .scanner-corner.tl {
+      top: -1px;
+      left: -1px;
+      border-top-width: 3.5px;
+      border-left-width: 3.5px;
+      border-top-left-radius: 14px;
+    }
+
+    .scanner-corner.tr {
+      top: -1px;
+      right: -1px;
+      border-top-width: 3.5px;
+      border-right-width: 3.5px;
+      border-top-right-radius: 14px;
+    }
+
+    .scanner-corner.bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom-width: 3.5px;
+      border-left-width: 3.5px;
+      border-bottom-left-radius: 14px;
+    }
+
+    .scanner-corner.br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom-width: 3.5px;
+      border-right-width: 3.5px;
+      border-bottom-right-radius: 14px;
+    }
+
+    .scanner-beam {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #60a5fa, #2563eb, #60a5fa, transparent);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.95);
+      animation: scanSweep 2.1s ease-in-out infinite;
+    }
+
+    @keyframes scanSweep {
+      0%, 100% {
+        top: 14%;
+      }
+      50% {
+        top: 84%;
+      }
+    }
+
+    .status-note {
+      margin-top: 11px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      border-radius: 10px;
+    }
+
+    .shop-form {
+      display: grid;
+      grid-template-columns: 1fr 115px auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (max-width: 500px) {
+      .shop-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .shop-form button[type="submit"] {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .deal-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .price-tag {
+      display: inline-flex;
+      align-items: center;
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.77rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .postal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .quick-pill {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quick-pill:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .dock-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .dock-btn:hover {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .dock-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+
+    .badge-count.hidden {
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.52);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(9, 13, 22, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 60;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(9, 13, 22, 0.26);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
-
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-dot" aria-hidden="true"></span>
-    <span>StockBlock</span>
-  </div>
-  <div class="top-actions">
-    <button type="button" class="btn btn-soft btn-sm" id="openFeedbackBtn">Feedback</button>
-  </div>
-</header>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SB</span>
+      <span>StockBlock</span>
+      <span class="brand-sub">PRO</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-soft btn-sm" id="openFeedbackBtn">Feedback</button>
+    </div>
+  </header>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<main class="container">
-  <section class="view active" id="view-inventory" aria-label="Inventory and scan">
-    <div class="card">
-      <div style="font-weight:750;font-size:1rem;">Quick Scan</div>
-      <div class="score-sub">Scan a barcode or search for a product to add it to your inventory.</div>
+  <main class="container">
+    <section class="view active" id="view-inventory" aria-label="Inventory and scan">
+      <div class="card">
+        <div class="section-eyebrow">Barcode &amp; Catalog Capture</div>
+        <div class="score-title">Quick Scan</div>
+        <div class="score-sub">Tap Scan to open the camera viewfinder or enter a UPC / item name first.</div>
 
-      <form id="lookupForm" class="grid-2" style="margin-top:13px;">
-        <div class="field">
-          <label for="lookupInput">Barcode or Product Name</label>
-          <div style="display:flex;gap:8px;">
-            <input id="lookupInput" class="input" type="text"
-              placeholder="Barcode, milk, cereal..." autocomplete="off" enterkeyhint="search">
-            <button type="submit" class="btn btn-soft">Search</button>
+        <form id="lookupForm" class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="lookupInput">Barcode or Product Name</label>
+            <div style="display: flex; gap: 8px;">
+              <input
+                id="lookupInput"
+                class="input"
+                type="text"
+                placeholder="e.g. 0067000107467, Milk, Eggs..."
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button type="submit" class="btn btn-primary" id="quickScanBtn">Scan</button>
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label for="lookupZone">Storage Zone</label>
-          <select id="lookupZone" class="select">
-            <option value="Fridge">Fridge</option>
-            <option value="Freezer">Freezer</option>
-            <option value="Pantry">Pantry</option>
-          </select>
-        </div>
-      </form>
+          <div class="field">
+            <label for="lookupZone">Storage Zone</label>
+            <select id="lookupZone" class="select">
+              <option value="Fridge">Fridge</option>
+              <option value="Freezer">Freezer</option>
+              <option value="Pantry">Pantry</option>
+            </select>
+          </div>
+        </form>
 
-      <div class="scan-actions" id="scanActionsRow">
-        <button type="button" class="btn btn-green" id="toggleCamBtn">▣ &nbsp; Camera Scan</button>
-        <button type="button" class="btn btn-soft" id="snapCamBtn" style="display:none;">Capture Barcode</button>
+        <div class="status-note" id="scanStatus">Ready to scan.</div>
       </div>
 
-      <div class="video-box" id="videoBox">
+      <div class="card">
+        <div class="score-card">
+          <div>
+            <div class="section-eyebrow">Inventory Health</div>
+            <div class="score-title" id="healthLabel">Stock Overview</div>
+            <div class="score-sub" id="healthSummary">Scan items to start tracking freshness &amp; stock.</div>
+          </div>
+          <div class="score-ring" id="healthScore" aria-label="Stock health score">100</div>
+        </div>
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <div class="metric-val" id="metricTotal">0</div>
+            <div class="metric-lbl">Tracked SKUs</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricExpiring">0</div>
+            <div class="metric-lbl">Expiring ≤ 3d</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricLow">0</div>
+            <div class="metric-lbl">Low / Empty</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips" role="tablist" aria-label="Filter by storage zone">
+        <button type="button" class="chip active" data-zone="All">All Zones</button>
+        <button type="button" class="chip" data-zone="Fridge">Fridge</button>
+        <button type="button" class="chip" data-zone="Freezer">Freezer</button>
+        <button type="button" class="chip" data-zone="Pantry">Pantry</button>
+      </div>
+
+      <div class="list" id="inventoryList"></div>
+    </section>
+
+    <section class="view" id="view-shopalerts" aria-label="Shop and alerts">
+      <div class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <div class="section-eyebrow">Restock &amp; Freshness</div>
+            <div class="score-title">Smart Alerts</div>
+            <div class="score-sub" id="alertsSub">Expiring soon &amp; low stock</div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="enablePushBtn">Enable Alerts</button>
+        </div>
+        <div class="list" id="alertsList" style="margin-top: 12px; gap: 8px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+          <div>
+            <div class="section-eyebrow">Smart Replenishment</div>
+            <div class="score-title">Shopping List</div>
+            <div class="score-sub">Tap "Got It" to restock your inventory automatically</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-soft btn-sm" id="addLowBtn">+ Low Stock</button>
+            <button type="button" class="btn btn-soft btn-sm" id="clearDoneBtn">Clear Done</button>
+          </div>
+        </div>
+
+        <form class="shop-form" id="shopForm">
+          <div class="field">
+            <label for="shopName">Item</label>
+            <input id="shopName" class="input" type="text" placeholder="Type item & press Enter..." required />
+          </div>
+          <div class="field">
+            <label for="shopZone">Zone</label>
+            <select id="shopZone" class="select">
+              <option value="Fridge">Fridge</option>
+              <option value="Freezer">Freezer</option>
+              <option value="Pantry">Pantry</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        <div class="quick-pills" id="quickShopPills" aria-label="Quick add essentials">
+          <button type="button" class="quick-pill" data-quick-shop="Coke Zero" data-quick-zone="Fridge">+ Coke Zero</button>
+          <button type="button" class="quick-pill" data-quick-shop="2% Milk" data-quick-zone="Fridge">+ 2% Milk</button>
+          <button type="button" class="quick-pill" data-quick-shop="Large Eggs" data-quick-zone="Fridge">+ Large Eggs</button>
+          <button type="button" class="quick-pill" data-quick-shop="Bananas" data-quick-zone="Pantry">+ Bananas</button>
+        </div>
+
+        <div class="list" id="shoppingList" style="margin-top: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+          <div>
+            <div class="section-eyebrow">Live Flipp Flyer Integration</div>
+            <div class="score-title">Scanned Flyer Deals</div>
+            <div class="score-sub">Direct weekly circular deals for your scanned groceries</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="clipAllDealsBtn">Clip All</button>
+            <input
+              id="flyerSearchInput"
+              class="input"
+              type="text"
+              placeholder="Filter deals..."
+              style="max-width: 150px; min-height: 34px; padding: 6px 10px; font-size: 0.82rem;"
+            />
+          </div>
+        </div>
+  <div class="modal-backdrop" id="scanModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal scanner-modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="scanModalTitle">Scan Barcode</div>
+          <div class="score-sub">Align the barcode inside the blue frame</div>
+        </div>
+        <button type="button" class="icon-btn" id="closeScanModalBtn">✕</button>
+      </div>
+
+      <div class="scanner-stage" id="scannerStage">
         <video id="camVideo" playsinline muted></video>
+        <div class="scanner-frame-overlay" aria-hidden="true">
+          <div class="scanner-outline">
+            <span class="scanner-corner tl"></span>
+            <span class="scanner-corner tr"></span>
+            <span class="scanner-corner bl"></span>
+            <span class="scanner-corner br"></span>
+            <span class="scanner-beam"></span>
+          </div>
+        </div>
       </div>
-      <div class="status-note" id="scanStatus">Ready to scan. Camera access requires HTTPS and browser permission.</div>
-    </div>
 
-    <div class="card score-card">
-      <div>
-        <div class="score-title" id="healthLabel">Stock Health</div>
-        <div class="score-sub" id="healthSummary">Scan items to start tracking freshness and stock.</div>
+      <div class="status-note" id="scanModalStatus" style="margin-top: 0;">Point camera at a barcode...</div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-soft" id="cancelScanModalBtn">Close Camera</button>
       </div>
-      <div class="score-ring" id="healthScore" aria-label="Stock health score">100</div>
     </div>
+  </div>
 
-    <div class="chips" role="tablist" aria-label="Filter by storage zone">
-      <button type="button" class="chip active" data-zone="All">All</button>
-      <button type="button" class="chip" data-zone="Fridge">Fridge</button>
-      <button type="button" class="chip" data-zone="Freezer">Freezer</button>
-      <button type="button" class="chip" data-zone="Pantry">Pantry</button>
-    </div>
-
-    <div class="list" id="inventoryList"></div>
-  </section>
-
-  <section class="view" id="view-shopalerts" aria-label="Shop and alerts">
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+  <div class="modal-backdrop" id="qtyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qtyModalTitle">
+    <div class="modal">
+      <div class="modal-head">
         <div>
-          <div class="score-title">Smart Alerts</div>
-          <div class="score-sub" id="alertsSub">Expiring soon and low stock</div>
+          <div class="modal-title" id="qtyModalTitle">Scanned Item</div>
+          <div class="score-sub" id="qtyModalSub">Set quantity &amp; zone</div>
         </div>
-        <button type="button" class="btn btn-soft btn-sm" id="enablePushBtn">Notifications</button>
-      </div>
-      <div class="list" id="alertsList" style="margin-top:12px;"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:13px;">
-        <div>
-          <div class="score-title">Shopping List</div>
-          <div class="score-sub">Mark items as purchased to restock automatically.</div>
-        </div>
-        <div style="display:flex;gap:7px;">
-          <button type="button" class="btn btn-soft btn-sm" id="addLowBtn">+ Low Stock</button>
-          <button type="button" class="btn btn-soft btn-sm" id="clearDoneBtn">Clear Done</button>
-        </div>
+        <button type="button" class="icon-btn" id="closeQtyModalBtn">✕</button>
       </div>
 
-      <form class="shop-form" id="shopForm">
+      <div class="field">
+        <label for="modalItemName">Product Name</label>
+        <input id="modalItemName" class="input" type="text" />
+      </div>
+
+      <div class="grid-2">
         <div class="field">
-          <label for="shopName">Item</label>
-          <input id="shopName" class="input" type="text" placeholder="Add an item..." required>
-        </div>
-        <div class="field">
-          <label for="shopZone">Zone</label>
-          <select id="shopZone" class="select">
+          <label for="modalItemZone">Zone</label>
+          <select id="modalItemZone" class="select">
             <option value="Fridge">Fridge</option>
             <option value="Freezer">Freezer</option>
             <option value="Pantry">Pantry</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-green">Add Item</button>
-      </form>
-
-      <div class="quick-pills" id="quickShopPills">
-        <button type="button" class="quick-pill" data-quick-shop="Coke Zero" data-quick-zone="Fridge">+ Coke Zero</button>
-        <button type="button" class="quick-pill" data-quick-shop="2% Milk" data-quick-zone="Fridge">+ 2% Milk</button>
-        <button type="button" class="quick-pill" data-quick-shop="Large Eggs" data-quick-zone="Fridge">+ Large Eggs</button>
-        <button type="button" class="quick-pill" data-quick-shop="Bananas" data-quick-zone="Pantry">+ Bananas</button>
-      </div>
-      <div class="list" id="shoppingList" style="margin-top:13px;"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <div>
-          <div class="score-title">Flyer Deal Finder</div>
-          <div class="score-sub">Example deals matched to your tracked groceries. Verify prices with the retailer.</div>
+        <div class="field">
+          <label for="modalItemDays">Days Left</label>
+          <input id="modalItemDays" class="input" type="number" min="1" max="365" value="7" />
         </div>
-        <button type="button" class="btn btn-green btn-sm" id="clipAllDealsBtn">Shop Matched Deals</button>
       </div>
-      <input id="flyerSearchInput" class="input" type="text" placeholder="Filter deals..." style="margin-bottom:12px;">
-      <div class="list" id="flyerDealsList"></div>
-    </div>
-  </section>
-</main>
 
-<div class="modal-backdrop" id="qtyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qtyModalTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <div>
-        <div class="modal-title" id="qtyModalTitle">Scanned Item</div>
-        <div class="score-sub" id="qtyModalSub">Set quantity and zone</div>
-      </div>
-      <button type="button" class="icon-btn" id="closeQtyModalBtn">✕</button>
-    </div>
-
-    <div class="field">
-      <label for="modalItemName">Product Name</label>
-      <input id="modalItemName" class="input" type="text">
-    </div>
-
-    <div class="grid-2">
       <div class="field">
-        <label for="modalItemZone">Zone</label>
-        <select id="modalItemZone" class="select">
-          <option value="Fridge">Fridge</option>
-          <option value="Freezer">Freezer</option>
-          <option value="Pantry">Pantry</option>
-        </select>
+        <label>Quantity</label>
+        <div class="qty-box" style="justify-content: flex-start; gap: 10px; margin-top: 2px;">
+          <button type="button" class="qty-btn" id="modalDecQtyBtn">−</button>
+          <span class="qty-val" id="modalQtyDisplay" style="font-size: 1.1rem; min-width: 32px;">1</span>
+          <button type="button" class="qty-btn" id="modalIncQtyBtn">+</button>
+        </div>
       </div>
-      <div class="field">
-        <label for="modalItemDays">Days Left</label>
-        <input id="modalItemDays" class="input" type="number" min="1" max="365" value="7">
-      </div>
-    </div>
 
-    <div class="field">
-      <label>Quantity</label>
-      <div class="qty-box" style="justify-content:flex-start;gap:10px;">
-        <button type="button" class="qty-btn" id="modalDecQtyBtn">−</button>
-        <span class="qty-val" id="modalQtyDisplay" style="font-size:1.1rem;min-width:32px;">1</span>
-        <button type="button" class="qty-btn" id="modalIncQtyBtn">+</button>
-      </div>
-    </div>
+      <div class="status-note" id="modalFlyerMatch" style="margin-top: 0;"></div>
 
-    <div class="status-note" id="modalFlyerMatch" style="margin-top:0;"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-soft" id="cancelQtyModalBtn">Cancel</button>
-      <button type="button" class="btn btn-green" id="saveQtyModalBtn">Save to Stock</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="feedbackModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title" id="feedbackModalTitle">Send Feedback</div>
-      <button type="button" class="icon-btn" id="closeFeedbackModalBtn">✕</button>
-    </div>
-    <form id="feedbackForm" style="display:flex;flex-direction:column;gap:11px;">
-      <div class="field">
-        <label for="feedbackRating">Experience</label>
-        <select id="feedbackRating" class="select">
-          <option value="5">5 ★ — Fast and easy</option>
-          <option value="4">4 ★ — Good, minor tweaks</option>
-          <option value="3">3 ★ — Okay</option>
-          <option value="2">2 ★ — Needs improvement</option>
-          <option value="1">1 ★ — Frustrating</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="feedbackNote">Note (optional)</label>
-        <textarea id="feedbackNote" class="textarea" rows="3" placeholder="Tell us what to improve..."></textarea>
-      </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-soft" id="cancelFeedbackModalBtn">Close</button>
-        <button type="submit" class="btn btn-green">Send Feedback</button>
+        <button type="button" class="btn btn-soft" id="cancelQtyModalBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveQtyModalBtn">Save to Stock</button>
       </div>
-    </form>
-    <div class="list" id="feedbackHistoryList" style="max-height:140px;overflow-y:auto;"></div>
+    </div>
   </div>
-</div>
 
-<nav class="dock" aria-label="Primary navigation">
-  <button type="button" class="dock-btn active" data-tab="inventory" id="dock-inventory">▦ &nbsp; Stock</button>
-  <button type="button" class="dock-btn" data-tab="shopalerts" id="dock-shopalerts">
-    <span>🛒 &nbsp; Shop &amp; Alerts</span>
-    <span class="badge-count hidden" id="alertBadge">0</span>
-  </button>
-</nav>
+  <div class="modal-backdrop" id="feedbackModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="feedbackModalTitle">Send Feedback</div>
+        <button type="button" class="icon-btn" id="closeFeedbackModalBtn">✕</button>
+      </div>
+      <form id="feedbackForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="field">
+          <label for="feedbackRating">Experience</label>
+          <select id="feedbackRating" class="select">
+            <option value="5">5 ★ — Fast &amp; easy</option>
+            <option value="4">4 ★ — Good, minor tweaks</option>
+            <option value="3">3 ★ — Okay</option>
+            <option value="2">2 ★ — Needs improvement</option>
+            <option value="1">1 ★ — Frustrating</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="feedbackNote">Note (optional)</label>
+          <textarea
+            id="feedbackNote"
+            class="textarea"
+            rows="3"
+            placeholder="Tell us what to improve..."
+          ></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="cancelFeedbackModalBtn">Close</button>
+          <button type="submit" class="btn btn-primary">Send</button>
+        </div>
+      </form>
+      <div class="list" id="feedbackHistoryList" style="max-height: 140px; overflow-y: auto;"></div>
+    </div>
+  </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"
-  onerror="this.onerror=null;this.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';"></script>
+  <nav class="dock" aria-label="Primary navigation">
+    <button type="button" class="dock-btn active" data-tab="inventory" id="dock-inventory">Stock</button>
+    <button type="button" class="dock-btn" data-tab="shopalerts" id="dock-shopalerts">
+      <span>Shop &amp; Deals</span>
+      <span class="badge-count hidden" id="alertBadge">0</span>
+    </button>
+  </nav>
 
-<script>
-(function () {
-  "use strict";
-
-  const STORAGE_KEY = "stockblock_mvp_v4";
-  let memoryFallback = null;
-
-  const DEFAULT_STATE = {
-    zone: "All",
-    inventory: [],
-    shopping: [],
-    feedback: []
-  };
-
-  const BARCODE_CATALOG = {
-    "0067000107467": { name: "Coke Zero", code: "0067000107467", zone: "Fridge", days: 90 },
-    "067000107467": { name: "Coke Zero", code: "067000107467", zone: "Fridge", days: 90 },
-    "030000010506": { name: "Quaker Oats", code: "030000010506", zone: "Pantry", days: 90 },
-    "055742351238": { name: "Greek Yogurt", code: "055742351238", zone: "Fridge", days: 6 },
-    "068113108421": { name: "2% Milk", code: "068113108421", zone: "Fridge", days: 5 },
-    "060383882104": { name: "Chicken Breast", code: "060383882104", zone: "Freezer", days: 45 },
-    "059749941201": { name: "Jasmine Rice", code: "059749941201", zone: "Pantry", days: 180 },
-    "062891512345": { name: "Large Eggs", code: "062891512345", zone: "Fridge", days: 10 }
-  };
-
-  const FLYER_DEALS = [
-    { id:"d0", item:"Coke Zero", store:"No Frills", price:"$5.49", save:"Sample deal", valid:"Example", zone:"Fridge" },
-    { id:"d1", item:"Jasmine Rice", store:"No Frills", price:"$6.99", save:"Sample deal", valid:"Example", zone:"Pantry" },
-    { id:"d2", item:"Bananas", store:"FreshCo", price:"$0.59/lb", save:"Sample deal", valid:"Example", zone:"Pantry" },
-    { id:"d3", item:"Chicken Breast", store:"Zehrs", price:"$4.99/lb", save:"Sample deal", valid:"Example", zone:"Freezer" },
-    { id:"d4", item:"2% Milk", store:"Metro", price:"$4.88", save:"Sample deal", valid:"Example", zone:"Fridge" },
-    { id:"d5", item:"Large Eggs", store:"Food Basics", price:"$3.49", save:"Sample deal", valid:"Example", zone:"Fridge" },
-    { id:"d6", item:"Greek Yogurt", store:"Loblaws", price:"$3.99", save:"Sample deal", valid:"Example", zone:"Fridge" },
-    { id:"d7", item:"Quaker Oats", store:"No Frills", price:"$3.49", save:"Sample deal", valid:"Example", zone:"Pantry" }
-  ];
-
-  const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/nparkerdesigner@gmail.com";
-
-  let state = loadState();
-  let modalQty = 1;
-  let camStream = null;
-  let camTimer = null;
-  let camBusy = false;
-  let camFrames = 0;
-  let toastTimer = null;
-  let modalActive = false;
-  let zxingCodeReader = null;
-
-  function cloneDefaultState() {
-    return JSON.parse(JSON.stringify(DEFAULT_STATE));
-  }
-
-  function loadState() {
-    try {
-      const raw = window.localStorage
-        ? window.localStorage.getItem(STORAGE_KEY)
-        : memoryFallback;
-      if (!raw) return cloneDefaultState();
-      const parsed = JSON.parse(raw);
-      return {
-        zone: parsed.zone || "All",
-        inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
-        shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
-        feedback: Array.isArray(parsed.feedback) ? parsed.feedback : []
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script>
+    (function () {
+      var STORAGE_KEY = "stockblock_mvp_v4";
+      var memoryFallback = null;
+      var DEFAULT_STATE = {
+        zone: "All",
+        postalCode: "N2L 3G1",
+        inventory: [],
+        shopping: [],
+        feedback: []
       };
-    } catch (err) {
-      return cloneDefaultState();
-    }
-  }
 
-  function saveState() {
-    const serialized = JSON.stringify(state);
-    memoryFallback = serialized;
-    try {
-      localStorage.setItem(STORAGE_KEY, serialized);
-    } catch (err) {}
-  }
+      const BARCODE_CATALOG = {
+        "0067000107467": { name: "Coke Zero", code: "0067000107467", zone: "Fridge", days: 90 },
+        "067000107467": { name: "Coke Zero", code: "067000107467", zone: "Fridge", days: 90 },
+        "030000010506": { name: "Quaker Oats", code: "030000010506", zone: "Pantry", days: 90 },
+        "055742351238": { name: "Greek Yogurt", code: "055742351238", zone: "Fridge", days: 6 },
+        "068113108421": { name: "2% Milk", code: "068113108421", zone: "Fridge", days: 5 },
+        "060383882104": { name: "Chicken Breast", code: "060383882104", zone: "Freezer", days: 45 },
+        "059749941201": { name: "Jasmine Rice", code: "059749941201", zone: "Pantry", days: 180 },
+        "062891512345": { name: "Large Eggs", code: "062891512345", zone: "Fridge", days: 10 }
+      };
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+      const FLYER_DEALS = [
+        { id: "d0", item: "Coke Zero", store: "No Frills Flyer", price: "$5.49", save: "Save $1.50", valid: "Thru Wed", zone: "Fridge" },
+        { id: "d1", item: "Jasmine Rice", store: "No Frills Flyer", price: "$6.99", save: "Save $2.00", valid: "Thru Wed", zone: "Pantry" },
+        { id: "d2", item: "Bananas", store: "FreshCo Flyer", price: "$0.59/lb", save: "20% Off", valid: "Thru Wed", zone: "Pantry" },
+        { id: "d3", item: "Chicken Breast", store: "Zehrs Flyer", price: "$4.99/lb", save: "Save $3/lb", valid: "Weekly", zone: "Freezer" },
+        { id: "d4", item: "2% Milk", store: "Metro Flyer", price: "$4.88", save: "Save $1.10", valid: "Thru Thu", zone: "Fridge" },
+        { id: "d5", item: "Large Eggs", store: "Food Basics Flyer", price: "$3.49", save: "Best Price", valid: "Weekly", zone: "Fridge" },
+        { id: "d6", item: "Greek Yogurt", store: "Loblaws Flyer", price: "$3.99", save: "Save $1.50", valid: "Thru Wed", zone: "Fridge" },
+        { id: "d7", item: "Quaker Oats", store: "No Frills Flyer", price: "$3.49", save: "Save $1.00", valid: "Weekly", zone: "Pantry" }
+      ];
 
-  function showToast(message) {
-    const el = document.getElementById("toast");
-    el.textContent = message;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
-  }
+      const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/nparkerdesigner@gmail.com";
 
-  function findFlyerDealForItem(name) {
-    const q = (name || "").trim().toLowerCase();
-    if (!q) return null;
-    return FLYER_DEALS.find(d =>
-      d.item.toLowerCase().includes(q) || q.includes(d.item.toLowerCase())
-    ) || null;
-  }
+      let state = loadState();
+      let modalQty = 1;
+      let camStream = null;
+      let camTimer = null;
+      let zxingReader = null;
+      let toastTimer = null;
 
-  function getFlippSearchUrl(name) {
-    return "https://flipp.com/search/" + encodeURIComponent((name || "").trim());
-  }
-
-  function openFlippSearch(name) {
-    const url = getFlippSearchUrl(name);
-    const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (!win) window.location.href = url;
-  }
-
-  function lookupCatalogEntry(value) {
-    if (!value) return null;
-    if (BARCODE_CATALOG[value]) return BARCODE_CATALOG[value];
-
-    const stripped = value.replace(/^0+/, "");
-    for (const key of Object.keys(BARCODE_CATALOG)) {
-      if (key.replace(/^0+/, "") === stripped) {
-        return { ...BARCODE_CATALOG[key], code: value };
-      }
-    }
-    return null;
-  }
-
-  async function lookupOpenFoodFacts(code) {
-    const digits = String(code || "").replace(/\D/g, "");
-    if (digits.length < 6 || digits.length > 14) return null;
-
-    const candidates = [digits];
-    if (digits.length === 12) candidates.push("0" + digits);
-    if (digits.length === 13 && digits.startsWith("0")) candidates.push(digits.slice(1));
-
-    for (const barcode of candidates) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6500);
-        const response = await fetch(
-          "https://world.openfoodfacts.org/api/v0/product/" + encodeURIComponent(barcode) + ".json",
-          { signal: controller.signal }
-        );
-        clearTimeout(timeout);
-        if (!response.ok) continue;
-        const data = await response.json();
-
-        if (data && data.status === 1 && data.product) {
-          const product = data.product;
-          const rawName = (
-            product.product_name_en ||
-            product.product_name ||
-            product.generic_name ||
-            ""
-          ).trim();
-          const brand = (product.brands || "").split(",")[0].trim();
-
-          const fullName = rawName
-            ? brand && !rawName.toLowerCase().includes(brand.toLowerCase())
-              ? brand + " " + rawName
-              : rawName
-            : brand;
-
-          if (fullName) return { name: fullName, code: digits };
+      function cloneDefaultState() {
+        if (typeof structuredClone === "function") {
+          return structuredClone(DEFAULT_STATE);
         }
-      } catch (err) {}
-    }
-    return null;
-  }
-
-  function switchTab(tabName) {
-    document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
-    document.querySelectorAll(".dock-btn").forEach(el => el.classList.remove("active"));
-
-    document.getElementById("view-" + tabName)?.classList.add("active");
-    document.getElementById("dock-" + tabName)?.classList.add("active");
-
-    if (tabName !== "inventory") stopCameraScan();
-    if (tabName === "inventory") renderInventory();
-    if (tabName === "shopalerts") {
-      renderAlerts();
-      renderShopping();
-      renderFlyerDeals();
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function getAlerts() {
-    const alerts = [];
-    state.inventory.forEach(item => {
-      if (item.qty > 0 && item.days <= 3) {
-        alerts.push({
-          id: "exp-" + item.id,
-          invId: item.id,
-          name: item.name,
-          zone: item.zone,
-          type: "expiring",
-          urgency: item.days <= 1 ? "1 day left" : item.days + " days left",
-          label: item.days <= 1 ? "Expiring soon" : "Expiring in " + item.days + "d",
-          detail: item.zone + " • Qty " + item.qty
-        });
-      } else if (item.qty <= 1) {
-        alerts.push({
-          id: "low-" + item.id,
-          invId: item.id,
-          name: item.name,
-          zone: item.zone,
-          type: "low",
-          urgency: item.qty === 0 ? "0 left" : "1 left",
-          label: item.qty === 0 ? "Out of stock" : "Low stock",
-          detail: item.zone + " • Qty " + item.qty
-        });
-      }
-    });
-    return alerts;
-  }
-
-  function updateAlertBadge() {
-    const count = getAlerts().length;
-    const badge = document.getElementById("alertBadge");
-    badge.textContent = String(count);
-    badge.classList.toggle("hidden", count === 0);
-  }
-
-  function renderInventory() {
-    document.querySelectorAll(".chip").forEach(chip => {
-      chip.classList.toggle("active", chip.dataset.zone === state.zone);
-    });
-
-    const total = state.inventory.length;
-    const expiring = state.inventory.filter(i => i.qty > 0 && i.days <= 3).length;
-    const low = state.inventory.filter(i => i.qty <= 1).length;
-    const score = total === 0 ? 100 : Math.max(15, 100 - expiring * 18 - low * 12);
-
-    const scoreEl = document.getElementById("healthScore");
-    scoreEl.textContent = String(score);
-    scoreEl.classList.remove("warn", "bad");
-    if (score < 50) scoreEl.classList.add("bad");
-    else if (score < 80) scoreEl.classList.add("warn");
-
-    document.getElementById("healthLabel").textContent =
-      total === 0 ? "Stock Health" :
-      score >= 80 ? "Stock Looking Good" :
-      score >= 50 ? "Needs Attention" : "Action Recommended";
-
-    document.getElementById("healthSummary").textContent =
-      total === 0
-        ? "No items in stock yet. Scan above to start."
-        : total + " tracked • " + expiring + " expiring soon • " + low + " low or empty";
-
-    const filtered = state.zone === "All"
-      ? state.inventory
-      : state.inventory.filter(item => item.zone === state.zone);
-
-    const list = document.getElementById("inventoryList");
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="empty">No items in this view. Scan or search above to add groceries.</div>';
-      updateAlertBadge();
-      return;
-    }
-
-    list.innerHTML = filtered.map(item => {
-      let statusClass = "good";
-      let statusText = item.days + "d fresh";
-
-      if (item.qty === 0) {
-        statusClass = "bad";
-        statusText = "Out of stock";
-      } else if (item.days <= 3) {
-        statusClass = "warn";
-        statusText = item.days + "d left";
-      } else if (item.qty <= 1) {
-        statusClass = "warn";
-        statusText = "Low stock";
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
 
-      const deal = findFlyerDealForItem(item.name);
-      const dealHtml = deal
-        ? '<a class="flyer-chip" data-flipp-item="' + escapeHtml(deal.item) +
-          '" href="' + escapeHtml(getFlippSearchUrl(deal.item)) +
-          '">Find on Flipp ↗</a>'
-        : "";
-
-      const codeMeta = item.code ? " • #" + escapeHtml(item.code) : "";
-
-      return `
-        <div class="item-card">
-          <div class="item-main">
-            <div class="item-title">
-              <span>${escapeHtml(item.name)}</span>
-              <span class="pill ${statusClass}">${escapeHtml(statusText)}</span>
-            </div>
-            <div class="item-meta">${escapeHtml(item.zone)}${codeMeta}</div>
-            ${dealHtml}
-          </div>
-          <div class="qty-box">
-            <button type="button" class="qty-btn" data-inv-dec="${escapeHtml(item.id)}" aria-label="Decrease quantity">−</button>
-            <span class="qty-val">${item.qty}</span>
-            <button type="button" class="qty-btn" data-inv-inc="${escapeHtml(item.id)}" aria-label="Increase quantity">+</button>
-            <button type="button" class="icon-btn" data-inv-del="${escapeHtml(item.id)}" aria-label="Remove item">✕</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    updateAlertBadge();
-  }
-
-  function renderAlerts() {
-    const list = document.getElementById("alertsList");
-    const alerts = getAlerts();
-    updateAlertBadge();
-
-    document.getElementById("alertsSub").textContent = alerts.length
-      ? alerts.length + " item" + (alerts.length === 1 ? "" : "s") + " need attention"
-      : "Everything looks good";
-
-    if (!alerts.length) {
-      list.innerHTML = '<div class="empty" style="padding:12px;">All clear — no expiring or low-stock items.</div>';
-      return;
-    }
-
-    list.innerHTML = alerts.map(a => {
-      const pillClass = a.type === "expiring" ? "warn" : "bad";
-      const action = a.type === "expiring"
-        ? '<button type="button" class="btn btn-soft btn-sm" data-alert-use="' + escapeHtml(a.invId) + '">Used 1</button>'
-        : '<button type="button" class="btn btn-green btn-sm" data-alert-shop="' + escapeHtml(a.name) + '" data-alert-zone="' + escapeHtml(a.zone) + '">+ Add to List</button>';
-
-      return `
-        <div class="item-card" style="padding:11px 12px;">
-          <div class="item-main">
-            <div class="item-title" style="font-size:.88rem;">
-              <span>${escapeHtml(a.name)}</span>
-              <span class="pill ${pillClass}">${escapeHtml(a.label)}</span>
-            </div>
-            <div class="item-meta">${escapeHtml(a.detail)} • ${escapeHtml(a.urgency)}</div>
-          </div>
-          ${action}
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderShopping() {
-    const list = document.getElementById("shoppingList");
-
-    if (!state.shopping.length) {
-      list.innerHTML = '<div class="empty">Your shopping list is empty. Add items above or use a quick-add shortcut.</div>';
-      return;
-    }
-
-    list.innerHTML = state.shopping.map(row => {
-      const deal = findFlyerDealForItem(row.name);
-      const dealBadge = deal
-        ? '<span class="pill info">' + escapeHtml(deal.price) + ' • ' + escapeHtml(deal.store) + '</span>'
-        : "";
-
-      return `
-        <div class="item-card">
-          <div class="item-main">
-            <div class="item-title" style="${row.done ? "text-decoration:line-through;opacity:.55;" : ""}">
-              <span>${escapeHtml(row.name)}</span>${dealBadge}
-            </div>
-            <div class="item-meta">${escapeHtml(row.zone)}${row.done ? " • Purchased and restocked" : ""}</div>
-          </div>
-          <div class="qty-box">
-            <button type="button" class="btn ${row.done ? "btn-soft" : "btn-green"} btn-sm" data-shop-toggle="${escapeHtml(row.id)}">${row.done ? "Undo" : "Got It"}</button>
-            <button type="button" class="icon-btn" data-shop-del="${escapeHtml(row.id)}" aria-label="Delete shopping item">✕</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderFlyerDeals() {
-    const list = document.getElementById("flyerDealsList");
-    const filter = document.getElementById("flyerSearchInput").value.trim().toLowerCase();
-    const scannedNames = state.inventory.map(i => (i.name || "").trim().toLowerCase()).filter(Boolean);
-
-    if (!scannedNames.length) {
-      list.innerHTML = '<div class="empty">Add groceries to your inventory to see matching deal suggestions.</div>';
-      return;
-    }
-
-    const deals = FLYER_DEALS.filter(d => {
-      const name = d.item.toLowerCase();
-      const matched = scannedNames.some(n => n.includes(name) || name.includes(n));
-      return matched && (!filter || name.includes(filter) || d.store.toLowerCase().includes(filter));
-    });
-
-    if (!deals.length) {
-      list.innerHTML = '<div class="empty">No matching sample deals. Try another search.</div>';
-      return;
-    }
-
-    list.innerHTML = deals.map(deal => {
-      const already = state.shopping.some(s =>
-        !s.done && s.name.toLowerCase() === deal.item.toLowerCase()
-      );
-
-      return `
-        <div class="deal-card">
-          <div class="item-main">
-            <div class="item-title">
-              <span>${escapeHtml(deal.item)}</span>
-              <span class="price-tag">${escapeHtml(deal.price)}</span>
-            </div>
-            <div class="item-meta">${escapeHtml(deal.store)} • Example price — verify retailer flyer</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <a class="btn btn-soft btn-sm" data-flipp-item="${escapeHtml(deal.item)}" href="${escapeHtml(getFlippSearchUrl(deal.item))}" style="text-decoration:none;">Flipp ↗</a>
-            <button type="button" class="btn ${already ? "btn-soft" : "btn-green"} btn-sm"
-              data-clip-item="${escapeHtml(deal.item)}"
-              data-clip-zone="${escapeHtml(deal.zone)}">${already ? "On List" : "Add"}</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function updateModalFlyerNote(name) {
-    const deal = findFlyerDealForItem(name);
-    document.getElementById("modalFlyerMatch").textContent = deal
-      ? "Deal suggestion: " + deal.price + " at " + deal.store + ". Verify current price."
-      : "No matching deal suggestion for this item.";
-  }
-
-  async function openQtyModal(rawQuery, preferredZone) {
-    const cleaned = (rawQuery || "").trim();
-    if (!cleaned) {
-      showToast("Enter a barcode or product name");
-      return;
-    }
-
-    const catalog = lookupCatalogEntry(cleaned);
-    const numeric = /^\d+$/.test(cleaned);
-    let name = cleaned;
-    let code = numeric ? cleaned : "";
-    let zone = preferredZone || "Fridge";
-    let days = zone === "Freezer" ? 45 : zone === "Pantry" ? 90 : 7;
-
-    if (catalog) {
-      name = catalog.name;
-      code = catalog.code || cleaned;
-      zone = preferredZone || catalog.zone;
-      days = catalog.days;
-    } else if (numeric) {
-      name = "Product #" + cleaned;
-    }
-
-    const existing = state.inventory.find(i =>
-      i.name.toLowerCase() === name.toLowerCase() ||
-      (code && i.code && i.code === code)
-    );
-
-    modalQty = 1;
-    document.getElementById("qtyModalTitle").textContent =
-      existing ? "Update " + existing.name : "Add " + name;
-    document.getElementById("qtyModalSub").textContent = existing
-      ? "Currently " + existing.qty + " in " + existing.zone + ". Add quantity below."
-      : "Confirm the product details before saving.";
-
-    const nameInput = document.getElementById("modalItemName");
-    nameInput.value = existing ? existing.name : name;
-    nameInput.dataset.barcode = existing ? existing.code || code : code;
-
-    document.getElementById("modalItemZone").value = existing ? existing.zone : zone;
-    document.getElementById("modalItemDays").value = String(existing ? existing.days : days);
-    document.getElementById("modalQtyDisplay").textContent = "1";
-
-    updateModalFlyerNote(nameInput.value);
-    document.getElementById("scanStatus").textContent = code
-      ? "Barcode read: " + code
-      : "Product selected: " + name;
-
-    document.getElementById("qtyModalBackdrop").classList.add("open");
-    modalActive = true;
-
-    setTimeout(() => {
-      nameInput.focus();
-      if (numeric && !catalog && !existing) nameInput.select();
-    }, 80);
-
-    if (numeric && !catalog && !existing) {
-      document.getElementById("qtyModalSub").textContent = "Looking up product name online...";
-      const remote = await lookupOpenFoodFacts(cleaned);
-
-      if (remote && modalActive && nameInput.value === "Product #" + cleaned) {
-        nameInput.value = remote.name;
-        document.getElementById("qtyModalTitle").textContent = remote.name;
-        document.getElementById("qtyModalSub").textContent = "Product found. Confirm details.";
-        updateModalFlyerNote(remote.name);
-      } else if (modalActive && nameInput.value === "Product #" + cleaned) {
-        document.getElementById("qtyModalSub").textContent =
-          "No online match found. Enter the product name manually.";
-      }
-    }
-  }
-
-  function closeQtyModal() {
-    modalActive = false;
-    document.getElementById("qtyModalBackdrop").classList.remove("open");
-  }
-
-  function saveModalItem() {
-    const input = document.getElementById("modalItemName");
-    const name = input.value.trim();
-    const code = (input.dataset.barcode || "").trim();
-    const zone = document.getElementById("modalItemZone").value;
-    const days = Math.min(365, Math.max(1, parseInt(document.getElementById("modalItemDays").value, 10) || 7));
-
-    if (!name) {
-      showToast("Enter a product name");
-      input.focus();
-      return;
-    }
-
-    const existing = state.inventory.find(i =>
-      i.name.toLowerCase() === name.toLowerCase() ||
-      (code && i.code && i.code === code)
-    );
-
-    if (existing) {
-      existing.name = name;
-      if (code) existing.code = code;
-      existing.qty += modalQty;
-      existing.zone = zone;
-      existing.days = days;
-      showToast("Updated " + name + " — quantity " + existing.qty);
-    } else {
-      state.inventory.unshift({
-        id: "inv-" + Date.now(),
-        name,
-        code,
-        zone,
-        qty: modalQty,
-        days
-      });
-      showToast("Added " + name + " to stock");
-    }
-
-    saveState();
-    closeQtyModal();
-    document.getElementById("scanStatus").textContent =
-      "Saved " + modalQty + " × " + name + " to " + zone + ".";
-    renderInventory();
-    updateAlertBadge();
-  }
-
-  function addShoppingItem(name, zone) {
-    const clean = (name || "").trim();
-    if (!clean) return;
-
-    const exists = state.shopping.some(s =>
-      !s.done && s.name.toLowerCase() === clean.toLowerCase()
-    );
-
-    if (exists) {
-      showToast(clean + " is already on your list.");
-      return;
-    }
-
-    state.shopping.unshift({
-      id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2,6),
-      name: clean,
-      zone: zone || "Fridge",
-      done: false
-    });
-
-    saveState();
-    renderShopping();
-    renderFlyerDeals();
-    showToast("Added " + clean + " to your list");
-  }
-
-  function handleDetectedScan(code) {
-    const clean = String(code || "").trim();
-    if (!clean) return;
-    stopCameraScan();
-    document.getElementById("scanStatus").textContent = "Barcode detected: " + clean;
-    openQtyModal(clean, document.getElementById("lookupZone").value);
-  }
-
-  function decodeCanvasWithZXing(canvas) {
-    const zx = window.ZXing;
-    if (!zx || !zx.MultiFormatReader || !zx.RGBLuminanceSource ||
-        !zx.BinaryBitmap || !zx.HybridBinarizer ||
-        !canvas || canvas.width < 10 || canvas.height < 10) {
-      return null;
-    }
-
-    try {
-      if (!zxingCodeReader) {
-        zxingCodeReader = new zx.MultiFormatReader();
-
-        if (zx.DecodeHintType && zx.BarcodeFormat) {
-          const hints = new Map();
-          hints.set(zx.DecodeHintType.TRY_HARDER, true);
-          hints.set(zx.DecodeHintType.POSSIBLE_FORMATS, [
-            zx.BarcodeFormat.EAN_13,
-            zx.BarcodeFormat.EAN_8,
-            zx.BarcodeFormat.UPC_A,
-            zx.BarcodeFormat.UPC_E,
-            zx.BarcodeFormat.CODE_128,
-            zx.BarcodeFormat.CODE_39,
-            zx.BarcodeFormat.ITF,
-            zx.BarcodeFormat.QR_CODE
-          ]);
-          zxingCodeReader.setHints(hints);
-        }
-      }
-
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      if (!context) return null;
-
-      const width = canvas.width;
-      const height = canvas.height;
-      const imageData = context.getImageData(0, 0, width, height);
-      const source = new zx.RGBLuminanceSource(imageData.data, width, height);
-      const bitmap = new zx.BinaryBitmap(new zx.HybridBinarizer(source));
-      const result = zxingCodeReader.decode(bitmap);
-
-      return result && result.getText ? result.getText().trim() : null;
-    } catch (err) {
-      return null;
-    }
-  }
-
-  async function detectFromVideoElement(video, detector, canvas, ctx, cropCanvas) {
-    if (!video || video.readyState < 2) return null;
-
-    if (detector) {
-      try {
-        const codes = await detector.detect(video);
-        if (codes && codes.length && codes[0].rawValue) {
-          return String(codes[0].rawValue).trim();
-        }
-      } catch (err) {}
-    }
-
-    if (!window.ZXing || !ctx) return null;
-
-    const vw = video.videoWidth;
-    const vh = video.videoHeight;
-    if (!vw || !vh) return null;
-
-    const maxWidth = 1200;
-    const scale = vw > maxWidth ? maxWidth / vw : 1;
-    const width = Math.round(vw * scale);
-    const height = Math.round(vh * scale);
-
-    canvas.width = width;
-    canvas.height = height;
-    ctx.drawImage(video, 0, 0, width, height);
-
-    let hit = decodeCanvasWithZXing(canvas);
-    if (hit) return hit;
-
-    const regions = [
-      { x: 0, y: .18, w: 1, h: .64 },
-      { x: .08, y: .25, w: .84, h: .5 },
-      { x: 0, y: .35, w: 1, h: .3 }
-    ];
-
-    for (const region of regions) {
-      const sx = Math.round(width * region.x);
-      const sy = Math.round(height * region.y);
-      const sw = Math.max(1, Math.round(width * region.w));
-      const sh = Math.max(1, Math.round(height * region.h));
-
-      cropCanvas.width = Math.min(1200, sw);
-      cropCanvas.height = Math.round(cropCanvas.width * sh / sw);
-
-      const cropCtx = cropCanvas.getContext("2d", { willReadFrequently: true });
-      cropCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, cropCanvas.width, cropCanvas.height);
-
-      hit = decodeCanvasWithZXing(cropCanvas);
-      if (hit) return hit;
-    }
-
-    return null;
-  }
-
-  async function startCameraScan() {
-    const status = document.getElementById("scanStatus");
-    const video = document.getElementById("camVideo");
-    const box = document.getElementById("videoBox");
-    const toggle = document.getElementById("toggleCamBtn");
-    const snap = document.getElementById("snapCamBtn");
-    const row = document.getElementById("scanActionsRow");
-
-    stopCameraScan();
-    camFrames = 0;
-    camBusy = false;
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      status.textContent = "Camera access is unavailable here. Open StockBlock in Safari or Chrome using its HTTPS address.";
-      return;
-    }
-
-    if (!window.isSecureContext) {
-      status.textContent = "Camera scanning requires a secure HTTPS connection. Open the published website directly.";
-      return;
-    }
-
-    status.textContent = "Requesting camera permission...";
-
-    try {
-      let stream;
-
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
-          },
-          audio: false
-        });
-      } catch (firstError) {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
-      }
-
-      camStream = stream;
-      video.srcObject = stream;
-      video.setAttribute("playsinline", "true");
-      video.muted = true;
-
-      await new Promise((resolve, reject) => {
-        if (video.readyState >= 1 && video.videoWidth) return resolve();
-        video.onloadedmetadata = resolve;
-        video.onerror = reject;
-        setTimeout(() => {
-          if (video.readyState >= 1) resolve();
-        }, 3500);
-      });
-
-      await video.play();
-
-      box.classList.add("active");
-      toggle.textContent = "Stop Camera";
-      snap.style.display = "inline-flex";
-      row.classList.add("cam-live");
-
-      const track = stream.getVideoTracks()[0];
-      if (track && track.getCapabilities) {
+      function loadState() {
         try {
-          const caps = track.getCapabilities();
-          if (caps.focusMode && caps.focusMode.includes("continuous")) {
-            await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+          var raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : memoryFallback;
+          if (!raw) return cloneDefaultState();
+          var parsed = JSON.parse(raw);
+          return {
+            zone: parsed.zone || "All",
+            postalCode: parsed.postalCode || "N2L 3G1",
+            inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+            shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
+            feedback: Array.isArray(parsed.feedback) ? parsed.feedback : []
+          };
+        } catch (err) {
+          return cloneDefaultState();
+        }
+      }
+
+      function saveState() {
+        var serialized = JSON.stringify(state);
+        memoryFallback = serialized;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, serialized);
           }
         } catch (err) {}
       }
 
-      let detector = null;
-
-      if ("BarcodeDetector" in window) {
-        try {
-          let supported = await window.BarcodeDetector.getSupportedFormats();
-          const wanted = [
-            "ean_13", "ean_8", "upc_a", "upc_e",
-            "code_128", "code_39", "itf", "qr_code"
-          ];
-          const formats = wanted.filter(f => supported.includes(f));
-          detector = new window.BarcodeDetector({ formats });
-        } catch (err) {
-          try {
-            detector = new window.BarcodeDetector();
-          } catch (err2) {
-            detector = null;
-          }
-        }
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      const hasZXing = !!(
-        window.ZXing &&
-        window.ZXing.MultiFormatReader &&
-        window.ZXing.RGBLuminanceSource
-      );
-
-      if (!detector && !hasZXing) {
-        status.textContent = "Camera is on, but the barcode decoder could not load. Check your internet connection or enter the barcode manually.";
-        return;
+      function showToast(msg) {
+        const toastEl = document.getElementById("toast");
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
       }
 
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      const cropCanvas = document.createElement("canvas");
-
-      if (!ctx) {
-        status.textContent = "Unable to prepare camera image. Try entering the barcode manually.";
-        return;
-      }
-
-      status.textContent = "Camera ready. Hold the barcode steady in the centre of the frame.";
-
-      camTimer = setInterval(async () => {
-        if (!camStream || camBusy) return;
-
-        camBusy = true;
-        try {
-          camFrames++;
-          const code = await detectFromVideoElement(video, detector, canvas, ctx, cropCanvas);
-
-          if (code) {
-            handleDetectedScan(code);
-            return;
-          }
-
-          if (camFrames % 8 === 0 && camStream) {
-            status.textContent = "Scanning... Move closer, keep the barcode flat, and use good lighting.";
-          }
-        } catch (err) {
-          if (camStream) status.textContent = "Having trouble reading this frame. Keep the barcode steady.";
-        } finally {
-          camBusy = false;
-        }
-      }, 220);
-
-    } catch (err) {
-      stopCameraScan();
-
-      let message = "Camera unavailable.";
-      if (err && err.name === "NotAllowedError") {
-        message = "Camera permission was denied. Allow camera access in your browser settings.";
-      } else if (err && err.name === "NotFoundError") {
-        message = "No camera was found on this device.";
-      } else if (err && err.name === "NotReadableError") {
-        message = "The camera may already be in use by another app.";
-      } else if (err && err.name === "OverconstrainedError") {
-        message = "The requested camera is unavailable. Try another browser.";
-      }
-
-      status.textContent = message + " You can still enter a barcode manually.";
-    }
-  }
-
-  function stopCameraScan() {
-    clearInterval(camTimer);
-    camTimer = null;
-    camBusy = false;
-    zxingCodeReader = null;
-
-    if (camStream) {
-      camStream.getTracks().forEach(track => track.stop());
-      camStream = null;
-    }
-
-    const video = document.getElementById("camVideo");
-    if (video) {
-      video.pause();
-      video.srcObject = null;
-    }
-
-    document.getElementById("snapCamBtn").style.display = "none";
-    document.getElementById("scanActionsRow").classList.remove("cam-live");
-    document.getElementById("videoBox").classList.remove("active");
-    document.getElementById("toggleCamBtn").textContent = "▣  Camera Scan";
-  }
-
-  document.getElementById("lookupForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const input = document.getElementById("lookupInput");
-    const query = input.value.trim();
-    if (!query) {
-      showToast("Enter a barcode or product name");
-      input.focus();
-      return;
-    }
-    input.value = "";
-    openQtyModal(query, document.getElementById("lookupZone").value);
-  });
-
-  document.getElementById("toggleCamBtn").addEventListener("click", () => {
-    if (camStream) stopCameraScan();
-    else startCameraScan();
-  });
-
-  document.getElementById("snapCamBtn").addEventListener("click", async () => {
-    const video = document.getElementById("camVideo");
-    const status = document.getElementById("scanStatus");
-
-    if (!camStream || !video || video.readyState < 2) {
-      showToast("Start the camera first");
-      return;
-    }
-
-    let detector = null;
-    if ("BarcodeDetector" in window) {
-      try {
-        detector = new BarcodeDetector();
-      } catch (err) {}
-    }
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    const cropCanvas = document.createElement("canvas");
-
-    if (!ctx) {
-      showToast("Unable to capture camera image");
-      return;
-    }
-
-    status.textContent = "Reading captured frame...";
-
-    const code = await detectFromVideoElement(video, detector, canvas, ctx, cropCanvas);
-
-    if (code) {
-      handleDetectedScan(code);
-    } else {
-      status.textContent = "No barcode detected. Move closer, improve lighting, or enter the code manually.";
-      showToast("No barcode detected");
-    }
-  });
-
-  document.querySelectorAll(".chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      state.zone = chip.dataset.zone;
-      saveState();
-      renderInventory();
-    });
-  });
-
-  document.getElementById("inventoryList").addEventListener("click", e => {
-    const flipp = e.target.closest("[data-flipp-item]");
-    if (flipp) {
-      e.preventDefault();
-      openFlippSearch(flipp.dataset.flippItem);
-      return;
-    }
-
-    const dec = e.target.closest("[data-inv-dec]");
-    const inc = e.target.closest("[data-inv-inc]");
-    const del = e.target.closest("[data-inv-del]");
-
-    if (dec) {
-      const item = state.inventory.find(i => i.id === dec.dataset.invDec);
-      if (item && item.qty > 0) item.qty--;
-    } else if (inc) {
-      const item = state.inventory.find(i => i.id === inc.dataset.invInc);
-      if (item) item.qty++;
-    } else if (del) {
-      state.inventory = state.inventory.filter(i => i.id !== del.dataset.invDel);
-      showToast("Item removed");
-    } else {
-      return;
-    }
-
-    saveState();
-    renderInventory();
-  });
-
-  document.getElementById("alertsList").addEventListener("click", e => {
-    const use = e.target.closest("[data-alert-use]");
-    const shop = e.target.closest("[data-alert-shop]");
-
-    if (use) {
-      const item = state.inventory.find(i => i.id === use.dataset.alertUse);
-      if (item && item.qty > 0) {
-        item.qty--;
-        saveState();
-        renderAlerts();
-        renderInventory();
-        showToast("Updated " + item.name);
-      }
-    } else if (shop) {
-      addShoppingItem(shop.dataset.alertShop, shop.dataset.alertZone);
-    }
-  });
-
-  document.getElementById("shopForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const input = document.getElementById("shopName");
-    if (!input.value.trim()) return;
-    addShoppingItem(input.value, document.getElementById("shopZone").value);
-    input.value = "";
-  });
-
-  document.getElementById("quickShopPills").addEventListener("click", e => {
-    const pill = e.target.closest("[data-quick-shop]");
-    if (pill) addShoppingItem(pill.dataset.quickShop, pill.dataset.quickZone);
-  });
-
-  document.getElementById("shoppingList").addEventListener("click", e => {
-    const toggle = e.target.closest("[data-shop-toggle]");
-    const del = e.target.closest("[data-shop-del]");
-
-    if (toggle) {
-      const row = state.shopping.find(s => s.id === toggle.dataset.shopToggle);
-      if (!row) return;
-
-      row.done = !row.done;
-
-      if (row.done) {
-        const inventoryItem = state.inventory.find(i =>
-          i.name.toLowerCase() === row.name.toLowerCase()
+      function findFlyerDealForItem(itemName) {
+        const q = (itemName || "").trim().toLowerCase();
+        if (!q) return null;
+        return (
+          FLYER_DEALS.find(
+            (d) => d.item.toLowerCase().includes(q) || q.includes(d.item.toLowerCase())
+          ) || null
         );
+      }
 
-        if (inventoryItem) {
-          inventoryItem.qty++;
-          inventoryItem.days = Math.max(inventoryItem.days, 7);
+      function getCleanPostalCode() {
+        return (state.postalCode || "N2L 3G1").replace(/\s+/g, "").toUpperCase();
+      }
+
+      function getFlippSearchUrl(itemName) {
+        const cleanQuery = (itemName || "")
+          .replace(/^Product\s*#\d+/i, "")
+          .trim();
+        const postal = encodeURIComponent(getCleanPostalCode());
+        if (!cleanQuery) {
+          return `https://flipp.com/flyers?postal_code=${postal}`;
+        }
+        return `https://flipp.com/search?q=${encodeURIComponent(cleanQuery)}&postal_code=${postal}`;
+      }
+
+      function openFlippSearch(itemName) {
+        const url = getFlippSearchUrl(itemName);
+        const popup = window.open(url, "_blank", "noopener,noreferrer");
+        if (!popup && window.top) {
+          try {
+            window.top.location.href = url;
+          } catch (err) {
+            window.location.href = url;
+          }
+        }
+      }
+
+      function syncPostalUI() {
+        const badge = document.getElementById("postalBadge");
+        const input = document.getElementById("postalInput");
+        const browseBtn = document.getElementById("browseAllFlippBtn");
+        if (badge) badge.textContent = state.postalCode || "N2L 3G1";
+        if (input && !input.value) input.value = state.postalCode || "N2L 3G1";
+        if (browseBtn) {
+          browseBtn.href = `https://flipp.com/flyers?postal_code=${encodeURIComponent(getCleanPostalCode())}`;
+        }
+      }
+
+      function lookupCatalogEntry(cleaned) {
+        if (!cleaned) return null;
+        if (BARCODE_CATALOG[cleaned]) return BARCODE_CATALOG[cleaned];
+        const stripped = cleaned.replace(/^0+/, "");
+        if (stripped) {
+          for (const key of Object.keys(BARCODE_CATALOG)) {
+            if (key.replace(/^0+/, "") === stripped) {
+              return { ...BARCODE_CATALOG[key], code: cleaned };
+            }
+          }
+        }
+        return null;
+      }
+
+      async function lookupOpenFoodFacts(code) {
+        const digits = String(code || "").replace(/\D/g, "");
+        if (digits.length < 6 || digits.length > 14) return null;
+
+        const candidates = [digits];
+        if (digits.length === 12) candidates.push("0" + digits);
+        if (digits.length === 13 && digits.startsWith("0")) candidates.push(digits.slice(1));
+
+        for (const barcode of candidates) {
+          try {
+            const res = await fetch(
+              `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(barcode)}.json`
+            );
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.status === 1 && data.product) {
+              const p = data.product;
+              const rawName = (p.product_name_en || p.product_name || p.generic_name || "").trim();
+              const brand = (p.brands || "").split(",")[0].trim();
+              const fullName = rawName
+                ? brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+                  ? `${brand} ${rawName}`
+                  : rawName
+                : brand;
+              if (fullName) {
+                return { name: fullName, code: digits };
+              }
+            }
+          } catch (err) {}
+        }
+        return null;
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
+
+        const targetView = document.getElementById("view-" + tabName);
+        const targetDock = document.getElementById("dock-" + tabName);
+        if (targetView) targetView.classList.add("active");
+        if (targetDock) targetDock.classList.add("active");
+
+        if (tabName !== "inventory") {
+          stopCameraScan();
+        }
+
+        if (tabName === "inventory") renderInventory();
+        if (tabName === "shopalerts") {
+          syncPostalUI();
+          renderAlerts();
+          renderShopping();
+          renderFlyerDeals();
+        }
+      }
+
+      function getAlerts() {
+        const alerts = [];
+        state.inventory.forEach((item) => {
+          if (item.qty > 0 && item.days <= 3) {
+            alerts.push({
+              id: "exp-" + item.id,
+              invId: item.id,
+              name: item.name,
+              zone: item.zone,
+              type: "expiring",
+              urgency: item.days === 1 ? "Today / 1d" : `${item.days}d left`,
+              label: item.days <= 1 ? "Expiring Urgent" : `Expiring in ${item.days}d`,
+              detail: `${item.zone} • Qty ${item.qty}`
+            });
+          } else if (item.qty <= 1) {
+            alerts.push({
+              id: "low-" + item.id,
+              invId: item.id,
+              name: item.name,
+              zone: item.zone,
+              type: "low",
+              urgency: item.qty === 0 ? "0 left" : "1 left",
+              label: item.qty === 0 ? "Out of stock" : "Low stock",
+              detail: `${item.zone} • Qty ${item.qty}`
+            });
+          }
+        });
+        return alerts;
+      }
+
+      function updateAlertBadge() {
+        const count = getAlerts().length;
+        const badge = document.getElementById("alertBadge");
+        badge.textContent = String(count);
+        badge.classList.toggle("hidden", count === 0);
+      }
+
+      function renderInventory() {
+        document.querySelectorAll(".chip").forEach((chip) => {
+          chip.classList.toggle("active", chip.dataset.zone === state.zone);
+        });
+
+        const totalItems = state.inventory.length;
+        const expiringCount = state.inventory.filter((i) => i.qty > 0 && i.days <= 3).length;
+        const lowCount = state.inventory.filter((i) => i.qty <= 1).length;
+
+        document.getElementById("metricTotal").textContent = String(totalItems);
+        document.getElementById("metricExpiring").textContent = String(expiringCount);
+        document.getElementById("metricLow").textContent = String(lowCount);
+
+        const score =
+          totalItems === 0 ? 100 : Math.max(15, 100 - expiringCount * 18 - lowCount * 12);
+
+        const scoreEl = document.getElementById("healthScore");
+        const labelEl = document.getElementById("healthLabel");
+        const summaryEl = document.getElementById("healthSummary");
+
+        scoreEl.textContent = String(score);
+        scoreEl.classList.remove("warn", "bad");
+        if (score < 50) scoreEl.classList.add("bad");
+        else if (score < 80) scoreEl.classList.add("warn");
+
+        if (totalItems === 0) {
+          labelEl.textContent = "Stock Overview";
+          summaryEl.textContent = "No items in stock yet. Scan above to add groceries.";
+        } else {
+          labelEl.textContent =
+            score >= 80 ? "Fresh & Balanced" : score >= 50 ? "Needs Attention" : "Urgent Check";
+          summaryEl.textContent = `${totalItems} tracked • ${expiringCount} expiring soon • ${lowCount} low/empty`;
+        }
+
+        const filtered =
+          state.zone === "All"
+            ? state.inventory
+            : state.inventory.filter((item) => item.zone === state.zone);
+
+        const listEl = document.getElementById("inventoryList");
+        if (!filtered.length) {
+          listEl.innerHTML =
+            '<div class="empty">No items in this view. Scan above to add an item.</div>';
+          updateAlertBadge();
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((item) => {
+            let statusClass = "good";
+            let statusText = `${item.days}d fresh`;
+            if (item.qty === 0) {
+              statusClass = "bad";
+              statusText = "Out";
+            } else if (item.days <= 3) {
+              statusClass = "warn";
+              statusText = `${item.days}d left`;
+            } else if (item.qty <= 1) {
+              statusClass = "warn";
+              statusText = "Low";
+            }
+
+            const deal = findFlyerDealForItem(item.name);
+            const flippQuery = deal ? deal.item : item.name;
+            const dealHtml = deal
+              ? `<a class="flyer-chip" data-flipp-item="${escapeHtml(flippQuery)}" href="${escapeHtml(getFlippSearchUrl(flippQuery))}" target="_blank" rel="noopener noreferrer">Flipp Deal: ${escapeHtml(deal.store)} • ${escapeHtml(deal.price)} (${escapeHtml(deal.valid)}) ↗</a>`
+              : `<a class="flyer-chip" data-flipp-item="${escapeHtml(flippQuery)}" href="${escapeHtml(getFlippSearchUrl(flippQuery))}" target="_blank" rel="noopener noreferrer">Search Flipp Deals ↗</a>`;
+            const codeMeta = item.code ? ` • #${escapeHtml(item.code)}` : "";
+
+            return `
+              <div class="item-card">
+                <div class="item-main">
+                  <div class="item-title">
+                    <span>${escapeHtml(item.name)}</span>
+                    <span class="pill ${statusClass}">${escapeHtml(statusText)}</span>
+                  </div>
+                  <div class="item-meta">${escapeHtml(item.zone)}${codeMeta}</div>
+                  ${dealHtml}
+                </div>
+                <div class="qty-box">
+                  <button type="button" class="qty-btn" data-inv-dec="${item.id}" aria-label="Decrease quantity">−</button>
+                  <span class="qty-val">${item.qty}</span>
+                  <button type="button" class="qty-btn" data-inv-inc="${item.id}" aria-label="Increase quantity">+</button>
+                  <button type="button" class="icon-btn" data-inv-del="${item.id}" aria-label="Remove item">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        updateAlertBadge();
+      }
+
+      function renderAlerts() {
+        const listEl = document.getElementById("alertsList");
+        const subEl = document.getElementById("alertsSub");
+        const alerts = getAlerts();
+        updateAlertBadge();
+
+        subEl.textContent = alerts.length
+          ? `${alerts.length} item${alerts.length === 1 ? "" : "s"} need attention`
+          : "Everything fresh & stocked";
+
+        if (!alerts.length) {
+          listEl.innerHTML =
+            '<div class="empty" style="padding: 10px 6px; font-size: 0.84rem;">All clear — no expiring or low items.</div>';
+          return;
+        }
+
+        listEl.innerHTML = alerts
+          .map((a) => {
+            const pillClass = a.type === "expiring" ? "warn" : "bad";
+            const actionBtn =
+              a.type === "expiring"
+                ? `<button type="button" class="btn btn-soft btn-sm" data-alert-use="${escapeHtml(a.invId)}">Used 1</button>`
+                : `<button type="button" class="btn btn-primary btn-sm" data-alert-shop="${escapeHtml(a.name)}" data-alert-zone="${escapeHtml(a.zone)}">+ Shop</button>`;
+
+            return `
+              <div class="item-card" style="padding: 10px 12px;">
+                <div class="item-main">
+                  <div class="item-title" style="font-size: 0.9rem;">
+                    <span>${escapeHtml(a.name)}</span>
+                    <span class="pill ${pillClass}">${escapeHtml(a.label)}</span>
+                  </div>
+                  <div class="item-meta">${escapeHtml(a.detail)} • ${escapeHtml(a.urgency)}</div>
+                </div>
+                ${actionBtn}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderShopping() {
+        const listEl = document.getElementById("shoppingList");
+        if (!state.shopping.length) {
+          listEl.innerHTML =
+            '<div class="empty">Nothing on your list yet. Add an item above, tap a quick pill, or clip a flyer deal below.</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.shopping
+          .map((row) => {
+            const deal = findFlyerDealForItem(row.name);
+            const dealBadge = deal
+              ? `<span class="pill info">${escapeHtml(deal.price)} @ ${escapeHtml(deal.store.replace(" Flyer", ""))}</span>`
+              : "";
+
+            return `
+              <div class="item-card">
+                <div class="item-main">
+                  <div class="item-title" style="${row.done ? "text-decoration: line-through; opacity: 0.6;" : ""}">
+                    <span>${escapeHtml(row.name)}</span>
+                    ${dealBadge}
+                  </div>
+                  <div class="item-meta">${escapeHtml(row.zone)}${row.done ? " • Restocked" : ""}</div>
+                </div>
+                <div class="qty-box">
+                  <a
+                    data-flipp-item="${escapeHtml(row.name)}"
+                    href="${escapeHtml(getFlippSearchUrl(row.name))}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-soft btn-sm"
+                    style="text-decoration: none;"
+                  >Deals ↗</a>
+                  <button type="button" class="btn ${row.done ? "btn-soft" : "btn-primary"} btn-sm" data-shop-toggle="${row.id}">${row.done ? "Undo" : "Got It"}</button>
+                  <button type="button" class="icon-btn" data-shop-del="${row.id}" aria-label="Delete shopping item">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderFlyerDeals() {
+        const listEl = document.getElementById("flyerDealsList");
+        const filterText = (document.getElementById("flyerSearchInput").value || "").trim().toLowerCase();
+
+        const scannedNames = state.inventory
+          .map((i) => (i.name || "").trim())
+          .filter(Boolean);
+
+        if (!scannedNames.length) {
+          listEl.innerHTML =
+            '<div class="empty">Scan items into Stock first to unlock live Flipp deals tailored to your kitchen.</div>';
+          return;
+        }
+
+        const matchedPreloaded = FLYER_DEALS.filter((d) => {
+          const dealItem = d.item.toLowerCase();
+          const matchesScanned = scannedNames.some(
+            (n) => n.toLowerCase().includes(dealItem) || dealItem.includes(n.toLowerCase())
+          );
+          if (!matchesScanned) return false;
+          if (!filterText) return true;
+          return dealItem.includes(filterText) || d.store.toLowerCase().includes(filterText);
+        });
+
+        const customScannedDeals = state.inventory
+          .filter((inv) => {
+            const nameLower = (inv.name || "").trim().toLowerCase();
+            if (!nameLower || /^product\s*#\d+$/i.test(nameLower)) return false;
+            const alreadyMatched = matchedPreloaded.some(
+              (d) => nameLower.includes(d.item.toLowerCase()) || d.item.toLowerCase().includes(nameLower)
+            );
+            if (alreadyMatched) return false;
+            if (!filterText) return true;
+            return nameLower.includes(filterText);
+          })
+          .map((inv) => ({
+            id: "live-" + inv.id,
+            item: inv.name,
+            store: "Flipp Live Circulars",
+            price: "Compare Deals",
+            save: "Live Search",
+            valid: state.postalCode || "Local",
+            zone: inv.zone || "Fridge"
+          }));
+
+        const allDeals = [...matchedPreloaded, ...customScannedDeals];
+
+        if (!allDeals.length) {
+          listEl.innerHTML =
+            '<div class="empty">No matching flyer deals for that filter.</div>';
+          return;
+        }
+
+        listEl.innerHTML = allDeals
+          .map((deal) => {
+            const alreadyInShop = state.shopping.some(
+              (s) => !s.done && s.name.toLowerCase() === deal.item.toLowerCase()
+            );
+
+            return `
+              <div class="deal-card">
+                <div class="item-main">
+                  <div class="item-title">
+                    <span>${escapeHtml(deal.item)}</span>
+                    <span class="price-tag">${escapeHtml(deal.price)}</span>
+                    <span class="pill info">${escapeHtml(deal.save)}</span>
+                  </div>
+                  <div class="item-meta">${escapeHtml(deal.store)} • ${escapeHtml(deal.valid)}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                  <a
+                    data-flipp-item="${escapeHtml(deal.item)}"
+                    href="${escapeHtml(getFlippSearchUrl(deal.item))}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-dark btn-sm"
+                    style="text-decoration: none;"
+                  >Flipp Deals ↗</a>
+                  <button
+                    type="button"
+                    class="btn ${alreadyInShop ? "btn-soft" : "btn-primary"} btn-sm"
+                    data-clip-item="${escapeHtml(deal.item)}"
+                    data-clip-zone="${escapeHtml(deal.zone)}"
+                  >${alreadyInShop ? "On List" : "Clip"}</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      async function openQtyModal(rawQuery, preferredZone) {
+        const cleaned = (rawQuery || "").trim();
+        if (!cleaned) {
+          showToast("Enter a barcode or product name");
+          return;
+        }
+        const catalogHit = lookupCatalogEntry(cleaned);
+        const isNumericOnly = /^\d+$/.test(cleaned);
+
+        let name = cleaned;
+        let code = isNumericOnly ? cleaned : "";
+        let zone = preferredZone || "Fridge";
+        let days = zone === "Freezer" ? 45 : zone === "Pantry" ? 90 : 7;
+
+        if (catalogHit) {
+          name = catalogHit.name;
+          code = catalogHit.code || cleaned;
+          zone = preferredZone || catalogHit.zone;
+          days = catalogHit.days;
+        } else if (isNumericOnly) {
+          name = `Product #${cleaned}`;
+        }
+
+        const existing = state.inventory.find(
+          (i) =>
+            i.name.toLowerCase() === name.toLowerCase() ||
+            (code && i.code && i.code === code)
+        );
+        modalQty = 1;
+
+        const displayTitle = existing
+          ? `Update ${existing.name}`
+          : code
+          ? `${name} (#${code})`
+          : `Add ${name}`;
+
+        document.getElementById("qtyModalTitle").textContent = displayTitle;
+        document.getElementById("qtyModalSub").textContent = existing
+          ? `Currently ${existing.qty} in ${existing.zone} — add quantity below`
+          : "Edit name if needed, then set quantity & zone";
+
+        document.getElementById("modalItemName").value = existing ? existing.name : name;
+        document.getElementById("modalItemName").dataset.barcode = existing
+          ? existing.code || code
+          : code;
+        document.getElementById("modalItemZone").value = existing ? existing.zone : zone;
+        document.getElementById("modalItemDays").value = String(existing ? existing.days : days);
+        document.getElementById("modalQtyDisplay").textContent = String(modalQty);
+
+        updateModalFlyerNote(document.getElementById("modalItemName").value);
+        document.getElementById("scanStatus").textContent = code
+          ? `Scanned #${code} → ${name} (${zone})`
+          : `Scanned "${name}" (${zone})`;
+
+        const backdrop = document.getElementById("qtyModalBackdrop");
+        backdrop.classList.add("open");
+        setTimeout(() => {
+          const nameInput = document.getElementById("modalItemName");
+          nameInput.focus();
+          if (isNumericOnly && !catalogHit && !existing) {
+            nameInput.select();
+          }
+        }, 60);
+
+        if (isNumericOnly && !catalogHit && !existing) {
+          document.getElementById("qtyModalSub").textContent = "Looking up product name...";
+          document.getElementById("scanStatus").textContent = `Scanned #${cleaned} — looking up product name...`;
+          const remote = await lookupOpenFoodFacts(cleaned);
+          const nameInput = document.getElementById("modalItemName");
+          if (
+            remote &&
+            remote.name &&
+            backdrop.classList.contains("open") &&
+            nameInput.value.trim() === `Product #${cleaned}`
+          ) {
+            nameInput.value = remote.name;
+            document.getElementById("qtyModalTitle").textContent = `${remote.name} (#${cleaned})`;
+            document.getElementById("qtyModalSub").textContent = "Found product — confirm quantity & zone";
+            document.getElementById("scanStatus").textContent = `Scanned #${cleaned} → ${remote.name} (${zone})`;
+            updateModalFlyerNote(remote.name);
+          } else if (backdrop.classList.contains("open")) {
+            document.getElementById("qtyModalSub").textContent = "Not in online database — type product name below";
+            document.getElementById("scanStatus").textContent = `Scanned #${cleaned} — no online match yet, type name in modal.`;
+          }
+        }
+      }
+
+      function updateModalFlyerNote(name) {
+        const deal = findFlyerDealForItem(name);
+        const noteEl = document.getElementById("modalFlyerMatch");
+        const cleanName = (name || "").replace(/^Product\s*#\d+/i, "").trim();
+        if (deal) {
+          noteEl.innerHTML = `Flyer Deal: <strong>${escapeHtml(deal.price)}</strong> at ${escapeHtml(deal.store)} • <a href="${escapeHtml(getFlippSearchUrl(deal.item))}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-dark); font-weight: 700;">Open on Flipp ↗</a>`;
+        } else if (cleanName) {
+          noteEl.innerHTML = `Check local circulars: <a href="${escapeHtml(getFlippSearchUrl(cleanName))}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-dark); font-weight: 700;">Search "${escapeHtml(cleanName)}" on Flipp ↗</a>`;
+        } else {
+          noteEl.textContent = "Enter product name to check live Flipp circular deals.";
+        }
+      }
+
+      function closeQtyModal() {
+        document.getElementById("qtyModalBackdrop").classList.remove("open");
+      }
+
+      function addShoppingItem(name, zone) {
+        const clean = (name || "").trim();
+        if (!clean) return;
+        const exists = state.shopping.some(
+          (s) => !s.done && s.name.toLowerCase() === clean.toLowerCase()
+        );
+        if (exists) {
+          showToast(`${clean} is already on your shopping list.`);
+          return;
+        }
+        state.shopping.unshift({
+          id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          name: clean,
+          zone: zone || "Fridge",
+          done: false
+        });
+        saveState();
+        renderShopping();
+        renderFlyerDeals();
+        showToast(`Added ${clean} to Shopping`);
+      }
+
+      function saveModalItem() {
+        const nameInput = document.getElementById("modalItemName");
+        const name = nameInput.value.trim();
+        const code = (nameInput.dataset.barcode || "").trim();
+        const zone = document.getElementById("modalItemZone").value;
+        const days = Math.max(1, parseInt(document.getElementById("modalItemDays").value, 10) || 7);
+
+        if (!name) {
+          showToast("Enter a product name");
+          return;
+        }
+
+        const existing = state.inventory.find(
+          (i) =>
+            i.name.toLowerCase() === name.toLowerCase() ||
+            (code && i.code && i.code === code)
+        );
+        if (existing) {
+          existing.name = name;
+          if (code) existing.code = code;
+          existing.qty += modalQty;
+          existing.zone = zone;
+          existing.days = days;
+          showToast(`Updated ${existing.name} (Qty ${existing.qty})`);
         } else {
           state.inventory.unshift({
             id: "inv-" + Date.now(),
-            name: row.name,
-            code: "",
-            zone: row.zone || "Fridge",
-            qty: 1,
-            days: 7
+            name,
+            code,
+            zone,
+            qty: modalQty,
+            days
           });
+          showToast(`Added ${name} (${modalQty})`);
         }
-        showToast("Restocked " + row.name);
+
+        saveState();
+        closeQtyModal();
+        document.getElementById("scanStatus").textContent = code
+          ? `Saved ${modalQty}× ${name} (#${code}) to ${zone}.`
+          : `Saved ${modalQty}× ${name} to ${zone}.`;
+        renderInventory();
+        updateAlertBadge();
       }
 
-      saveState();
-      renderShopping();
-      renderInventory();
-      renderAlerts();
-      renderFlyerDeals();
-
-    } else if (del) {
-      state.shopping = state.shopping.filter(s => s.id !== del.dataset.shopDel);
-      saveState();
-      renderShopping();
-      renderFlyerDeals();
-    }
-  });
-
-  document.getElementById("addLowBtn").addEventListener("click", () => {
-    let added = 0;
-
-    state.inventory.filter(i => i.qty <= 1).forEach(item => {
-      const exists = state.shopping.some(s =>
-        !s.done && s.name.toLowerCase() === item.name.toLowerCase()
-      );
-
-      if (!exists) {
-        state.shopping.unshift({
-          id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2,6),
-          name: item.name,
-          zone: item.zone,
-          done: false
-        });
-        added++;
+      function handleDetectedScan(rawCode) {
+        const code = String(rawCode || "").trim();
+        if (!code) return;
+        document.getElementById("scanStatus").textContent = `Scanned barcode: ${code}`;
+        const zone = document.getElementById("lookupZone").value;
+        stopCameraScan();
+        openQtyModal(code, zone);
       }
-    });
 
-    saveState();
-    renderShopping();
-    showToast(added ? "Added " + added + " low-stock items" : "No new low-stock items");
-  });
-
-  document.getElementById("clearDoneBtn").addEventListener("click", () => {
-    state.shopping = state.shopping.filter(s => !s.done);
-    saveState();
-    renderShopping();
-    renderFlyerDeals();
-    showToast("Completed items cleared");
-  });
-
-  document.getElementById("flyerSearchInput").addEventListener("input", renderFlyerDeals);
-
-  document.getElementById("flyerDealsList").addEventListener("click", e => {
-    const flipp = e.target.closest("[data-flipp-item]");
-    if (flipp) {
-      e.preventDefault();
-      openFlippSearch(flipp.dataset.flippItem);
-      return;
-    }
-
-    const clip = e.target.closest("[data-clip-item]");
-    if (clip) addShoppingItem(clip.dataset.clipItem, clip.dataset.clipZone);
-  });
-
-  document.getElementById("clipAllDealsBtn").addEventListener("click", () => {
-    const names = state.inventory.map(i => i.name.toLowerCase());
-    let added = 0;
-
-    FLYER_DEALS.forEach(deal => {
-      const name = deal.item.toLowerCase();
-      const matched = names.some(n => n.includes(name) || name.includes(n));
-      if (!matched) return;
-
-      const exists = state.shopping.some(s =>
-        !s.done && s.name.toLowerCase() === name
-      );
-
-      if (!exists) {
-        state.shopping.unshift({
-          id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2,6),
-          name: deal.item,
-          zone: deal.zone,
-          done: false
-        });
-        added++;
+      function closeScanModal() {
+        stopCameraScan();
+        document.getElementById("scanModalBackdrop").classList.remove("open");
       }
-    });
 
-    saveState();
-    renderShopping();
-    renderFlyerDeals();
-    showToast(added ? "Added " + added + " matched items" : "All matched deals are already on your list");
-  });
+      async function startCameraScan() {
+        const statusEl = document.getElementById("scanStatus");
+        const modalStatusEl = document.getElementById("scanModalStatus");
+        const modalBackdrop = document.getElementById("scanModalBackdrop");
 
-  document.getElementById("modalItemName").addEventListener("input", e => {
-    updateModalFlyerNote(e.target.value);
-  });
+        stopCameraScan();
+        modalBackdrop.classList.add("open");
+        await new Promise((resolve) => setTimeout(resolve, 60));
 
-  document.getElementById("modalDecQtyBtn").addEventListener("click", () => {
-    if (modalQty > 1) {
-      modalQty--;
-      document.getElementById("modalQtyDisplay").textContent = String(modalQty);
-    }
-  });
+        const video = document.getElementById("camVideo");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          const msg = "Camera not supported here. Type barcode or item name above.";
+          statusEl.textContent = msg;
+          if (modalStatusEl) modalStatusEl.textContent = msg;
+          return;
+        }
 
-  document.getElementById("modalIncQtyBtn").addEventListener("click", () => {
-    modalQty++;
-    document.getElementById("modalQtyDisplay").textContent = String(modalQty);
-  });
+        try {
+          if (typeof window.ZXing !== "undefined" && window.ZXing.BrowserMultiFormatReader) {
+            video.setAttribute("playsinline", "true");
+            video.setAttribute("autoplay", "true");
+            video.muted = true;
+            statusEl.textContent = "Camera scanner open...";
+            if (modalStatusEl) modalStatusEl.textContent = "Point camera at a barcode...";
 
-  document.getElementById("saveQtyModalBtn").addEventListener("click", saveModalItem);
-  document.getElementById("closeQtyModalBtn").addEventListener("click", closeQtyModal);
-  document.getElementById("cancelQtyModalBtn").addEventListener("click", closeQtyModal);
+            zxingReader = new window.ZXing.BrowserMultiFormatReader();
+            let selectedDeviceId = undefined;
+            try {
+              if (typeof zxingReader.listVideoInputDevices === "function") {
+                const devices = await zxingReader.listVideoInputDevices();
+                if (Array.isArray(devices) && devices.length > 0) {
+                  const rearCam = devices.find((d) =>
+                    /back|rear|environment/i.test(d.label || "")
+                  );
+                  selectedDeviceId = (rearCam || devices[devices.length - 1]).deviceId;
+                }
+              }
+            } catch (devErr) {
+              selectedDeviceId = undefined;
+            }
 
-  document.getElementById("qtyModalBackdrop").addEventListener("click", e => {
-    if (e.target === e.currentTarget) closeQtyModal();
-  });
+            let handled = false;
+            await zxingReader.decodeFromVideoDevice(selectedDeviceId, video, (result) => {
+              if (handled) return;
+              if (result && typeof result.getText === "function" && result.getText()) {
+                handled = true;
+                handleDetectedScan(result.getText());
+              }
+            });
+            return;
+          }
 
-  function renderFeedbackHistory() {
-    const list = document.getElementById("feedbackHistoryList");
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          video.srcObject = camStream;
+          await video.play();
 
-    if (!state.feedback.length) {
-      list.innerHTML = "";
-      return;
-    }
+          if ("BarcodeDetector" in window) {
+            const detector = new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "qr_code"]
+            });
+            statusEl.textContent = "Camera scanner open...";
+            if (modalStatusEl) modalStatusEl.textContent = "Point camera at a barcode...";
+            camTimer = setInterval(async () => {
+              if (!camStream) return;
+              try {
+                const codes = await detector.detect(video);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  handleDetectedScan(codes[0].rawValue);
+                }
+              } catch (err) {}
+            }, 350);
+          } else {
+            const msg = "Camera active. Type barcode and tap Scan.";
+            statusEl.textContent = msg;
+            if (modalStatusEl) modalStatusEl.textContent = msg;
+          }
+        } catch (err) {
+          stopCameraScan();
+          const msg = "Camera permission blocked. Type barcode or item name above.";
+          statusEl.textContent = msg;
+          if (modalStatusEl) modalStatusEl.textContent = msg;
+        }
+      }
 
-    list.innerHTML = state.feedback.slice(0,5).map(f => `
-      <div class="item-card" style="padding:9px 11px;">
-        <div class="item-main">
-          <div class="item-title" style="font-size:.82rem;">${escapeHtml(f.rating)} ★</div>
-          <div class="item-meta">${escapeHtml(f.note || "No note")}</div>
-        </div>
-      </div>
-    `).join("");
-  }
+      function stopCameraScan() {
+        clearInterval(camTimer);
+        camTimer = null;
 
-  function openFeedbackModal() {
-    renderFeedbackHistory();
-    document.getElementById("feedbackModalBackdrop").classList.add("open");
-  }
+        const video = document.getElementById("camVideo");
+        const stopTracksOn = (stream) => {
+          if (stream && typeof stream.getTracks === "function") {
+            try {
+              stream.getTracks().forEach((t) => t.stop());
+            } catch (err) {}
+          }
+        };
 
-  function closeFeedbackModal() {
-    document.getElementById("feedbackModalBackdrop").classList.remove("open");
-  }
+        if (video) stopTracksOn(video.srcObject);
+        stopTracksOn(camStream);
+        if (zxingReader && zxingReader.stream) stopTracksOn(zxingReader.stream);
 
-  document.getElementById("openFeedbackBtn").addEventListener("click", openFeedbackModal);
-  document.getElementById("closeFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
-  document.getElementById("cancelFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
+        camStream = null;
 
-  document.getElementById("feedbackModalBackdrop").addEventListener("click", e => {
-    if (e.target === e.currentTarget) closeFeedbackModal();
-  });
+        if (zxingReader) {
+          try {
+            if (typeof zxingReader.stopContinuousDecode === "function") {
+              zxingReader.stopContinuousDecode();
+            }
+          } catch (err) {}
+          try {
+            zxingReader.reset();
+          } catch (err) {}
+          zxingReader = null;
+        }
 
-  document.getElementById("feedbackForm").addEventListener("submit", async e => {
-    e.preventDefault();
+        const scannerStage = document.getElementById("scannerStage");
+        if (scannerStage) {
+          scannerStage.innerHTML = `
+            <video id="camVideo" playsinline muted></video>
+            <div class="scanner-frame-overlay" aria-hidden="true">
+              <div class="scanner-outline">
+                <span class="scanner-corner tl"></span>
+                <span class="scanner-corner tr"></span>
+                <span class="scanner-corner bl"></span>
+                <span class="scanner-corner br"></span>
+                <span class="scanner-beam"></span>
+              </div>
+            </div>
+          `;
+        }
 
-    const rating = document.getElementById("feedbackRating").value;
-    const note = document.getElementById("feedbackNote").value.trim();
+        const scanModalBackdrop = document.getElementById("scanModalBackdrop");
+        if (scanModalBackdrop) {
+          scanModalBackdrop.classList.remove("open");
+        }
+      }
 
-    state.feedback.unshift({ rating, note, ts: Date.now() });
-    saveState();
-
-    document.getElementById("feedbackNote").value = "";
-    closeFeedbackModal();
-    showToast("Thanks for your feedback!");
-
-    try {
-      const body = new URLSearchParams();
-      body.append("rating", rating + " / 5");
-      body.append("message", note || "(No note)");
-      body.append("_subject", "StockBlock Feedback (" + rating + " stars)");
-      body.append("_captcha", "false");
-      body.append("_url", window.location.href);
-
-      await fetch(FEEDBACK_ENDPOINT, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body
+      document.getElementById("lookupForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("lookupInput");
+        const query = input.value.trim();
+        const zone = document.getElementById("lookupZone").value;
+        if (!query) {
+          startCameraScan();
+          return;
+        }
+        document.getElementById("scanStatus").textContent = `Scanning "${query}"...`;
+        input.value = "";
+        openQtyModal(query, zone);
       });
-    } catch (err) {
-      // Feedback remains saved locally if the request fails.
-    }
-  });
 
-  document.getElementById("enablePushBtn").addEventListener("click", async () => {
-    if (!("Notification" in window)) {
-      showToast("Notifications are not supported in this browser");
-      return;
-    }
+      document.getElementById("closeScanModalBtn").addEventListener("click", closeScanModal);
+      document.getElementById("cancelScanModalBtn").addEventListener("click", closeScanModal);
+      document.getElementById("scanModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeScanModal();
+      });
 
-    try {
-      const permission = await Notification.requestPermission();
-      showToast(permission === "granted"
-        ? "Browser notifications enabled"
-        : "Notification permission was not granted");
-    } catch (err) {
-      showToast("Unable to request notification permission");
-    }
-  });
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.zone = chip.dataset.zone;
+          saveState();
+          renderInventory();
+        });
+      });
 
-  document.querySelectorAll(".dock-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
+      document.getElementById("inventoryList").addEventListener("click", (e) => {
+        const flippLink = e.target.closest("[data-flipp-item]");
+        if (flippLink) {
+          e.preventDefault();
+          openFlippSearch(flippLink.dataset.flippItem);
+          return;
+        }
+        const decBtn = e.target.closest("[data-inv-dec]");
+        const incBtn = e.target.closest("[data-inv-inc]");
+        const delBtn = e.target.closest("[data-inv-del]");
 
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      closeQtyModal();
-      closeFeedbackModal();
-      if (camStream) stopCameraScan();
-    }
-  });
+        if (decBtn) {
+          const item = state.inventory.find((i) => i.id === decBtn.dataset.invDec);
+          if (item && item.qty > 0) {
+            item.qty -= 1;
+            saveState();
+            renderInventory();
+          }
+        } else if (incBtn) {
+          const item = state.inventory.find((i) => i.id === incBtn.dataset.invInc);
+          if (item) {
+            item.qty += 1;
+            saveState();
+            renderInventory();
+          }
+        } else if (delBtn) {
+          state.inventory = state.inventory.filter((i) => i.id !== delBtn.dataset.invDel);
+          saveState();
+          renderInventory();
+          showToast("Item removed");
+        }
+      });
 
-  renderInventory();
-  updateAlertBadge();
+      document.getElementById("alertsList").addEventListener("click", (e) => {
+        const useBtn = e.target.closest("[data-alert-use]");
+        const shopBtn = e.target.closest("[data-alert-shop]");
 
-})();
-</script>
+        if (useBtn) {
+          const item = state.inventory.find((i) => i.id === useBtn.dataset.alertUse);
+          if (item && item.qty > 0) {
+            item.qty -= 1;
+            saveState();
+            renderAlerts();
+            renderInventory();
+            showToast(`Used 1 ${item.name}`);
+          }
+        } else if (shopBtn) {
+          addShoppingItem(shopBtn.dataset.alertShop, shopBtn.dataset.alertZone || "Fridge");
+        }
+      });
+
+      document.getElementById("shopForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("shopName");
+        const name = input.value.trim();
+        const zone = document.getElementById("shopZone").value;
+        if (!name) return;
+        addShoppingItem(name, zone);
+        input.value = "";
+      });
+
+      document.getElementById("quickShopPills").addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-quick-shop]");
+        if (!pill) return;
+        addShoppingItem(pill.dataset.quickShop, pill.dataset.quickZone || "Fridge");
+      });
+
+      document.getElementById("shoppingList").addEventListener("click", (e) => {
+        const flippLink = e.target.closest("[data-flipp-item]");
+        if (flippLink) {
+          e.preventDefault();
+          openFlippSearch(flippLink.dataset.flippItem);
+          return;
+        }
+        const toggleBtn = e.target.closest("[data-shop-toggle]");
+        const delBtn = e.target.closest("[data-shop-del]");
+
+        if (toggleBtn) {
+          const row = state.shopping.find((s) => s.id === toggleBtn.dataset.shopToggle);
+          if (row) {
+            row.done = !row.done;
+            if (row.done) {
+              const inv = state.inventory.find(
+                (i) => i.name.toLowerCase() === row.name.toLowerCase()
+              );
+              if (inv) {
+                inv.qty += 1;
+                inv.days = Math.max(inv.days, 7);
+              } else {
+                state.inventory.unshift({
+                  id: "inv-" + Date.now(),
+                  name: row.name,
+                  code: "",
+                  zone: row.zone || "Fridge",
+                  qty: 1,
+                  days: 7
+                });
+              }
+              showToast(`Restocked ${row.name}`);
+            }
+            saveState();
+            renderShopping();
+            renderInventory();
+            renderAlerts();
+          }
+        } else if (delBtn) {
+          state.shopping = state.shopping.filter((s) => s.id !== delBtn.dataset.shopDel);
+          saveState();
+          renderShopping();
+        }
+      });
+
+      document.getElementById("addLowBtn").addEventListener("click", () => {
+        let added = 0;
+        state.inventory
+          .filter((i) => i.qty <= 1)
+          .forEach((item) => {
+            const exists = state.shopping.some(
+              (s) => !s.done && s.name.toLowerCase() === item.name.toLowerCase()
+            );
+            if (!exists) {
+              state.shopping.unshift({
+                id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                name: item.name,
+                zone: item.zone,
+                done: false
+              });
+              added += 1;
+            }
+          });
+        saveState();
+        renderShopping();
+        showToast(added ? `Added ${added} low-stock item${added === 1 ? "" : "s"}` : "No new low-stock items");
+      });
+
+      document.getElementById("clearDoneBtn").addEventListener("click", () => {
+        state.shopping = state.shopping.filter((s) => !s.done);
+        saveState();
+        renderShopping();
+        showToast("Cleared completed items");
+      });
+
+      document.getElementById("savePostalBtn").addEventListener("click", () => {
+        const raw = document.getElementById("postalInput").value.trim().toUpperCase();
+        if (!raw) {
+          showToast("Enter a postal or ZIP code");
+          return;
+        }
+        state.postalCode = raw;
+        saveState();
+        syncPostalUI();
+        renderInventory();
+        renderShopping();
+        renderFlyerDeals();
+        showToast(`Flipp location set to ${raw}`);
+      });
+
+      document.getElementById("flyerSearchInput").addEventListener("input", renderFlyerDeals);
+
+      document.getElementById("flyerDealsList").addEventListener("click", (e) => {
+        const flippLink = e.target.closest("[data-flipp-item]");
+        if (flippLink) {
+          e.preventDefault();
+          openFlippSearch(flippLink.dataset.flippItem);
+          return;
+        }
+        const clipBtn = e.target.closest("[data-clip-item]");
+        if (clipBtn) {
+          addShoppingItem(clipBtn.dataset.clipItem, clipBtn.dataset.clipZone);
+        }
+      });
+
+      document.getElementById("clipAllDealsBtn").addEventListener("click", () => {
+        const scannedNames = state.inventory
+          .map((i) => (i.name || "").trim().toLowerCase())
+          .filter(Boolean);
+        let added = 0;
+        FLYER_DEALS.forEach((deal) => {
+          const dName = deal.item.toLowerCase();
+          const matched = scannedNames.some((n) => n.includes(dName) || dName.includes(n));
+          if (!matched) return;
+          const exists = state.shopping.some(
+            (s) => !s.done && s.name.toLowerCase() === dName
+          );
+          if (!exists) {
+            state.shopping.unshift({
+              id: "shop-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              name: deal.item,
+              zone: deal.zone,
+              done: false
+            });
+            added += 1;
+          }
+        });
+        saveState();
+        renderShopping();
+        renderFlyerDeals();
+        showToast(added ? `Clipped ${added} flyer deal${added === 1 ? "" : "s"}` : "All matched deals already on list");
+      });
+
+      document.getElementById("modalItemName").addEventListener("input", (e) => {
+        updateModalFlyerNote(e.target.value);
+      });
+      document.getElementById("modalDecQtyBtn").addEventListener("click", () => {
+        if (modalQty > 1) {
+          modalQty -= 1;
+          document.getElementById("modalQtyDisplay").textContent = String(modalQty);
+        }
+      });
+      document.getElementById("modalIncQtyBtn").addEventListener("click", () => {
+        modalQty += 1;
+        document.getElementById("modalQtyDisplay").textContent = String(modalQty);
+      });
+      document.getElementById("saveQtyModalBtn").addEventListener("click", saveModalItem);
+      document.getElementById("closeQtyModalBtn").addEventListener("click", closeQtyModal);
+      document.getElementById("cancelQtyModalBtn").addEventListener("click", closeQtyModal);
+      document.getElementById("qtyModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeQtyModal();
+      });
+
+      function renderFeedbackHistory() {
+        const list = document.getElementById("feedbackHistoryList");
+        if (!state.feedback.length) {
+          list.innerHTML = "";
+          return;
+        }
+        list.innerHTML = state.feedback
+          .slice(0, 5)
+          .map(
+            (f) => `
+            <div class="item-card" style="padding: 8px 10px;">
+              <div class="item-main">
+                <div class="item-title" style="font-size: 0.82rem;">${escapeHtml(f.rating)} ★</div>
+                <div class="item-meta">${escapeHtml(f.note || "No note")}</div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function openFeedbackModal() {
+        renderFeedbackHistory();
+        document.getElementById("feedbackModalBackdrop").classList.add("open");
+      }
+
+      function closeFeedbackModal() {
+        document.getElementById("feedbackModalBackdrop").classList.remove("open");
+      }
+
+      document.getElementById("openFeedbackBtn").addEventListener("click", openFeedbackModal);
+      document.getElementById("closeFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("cancelFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("feedbackModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeFeedbackModal();
+      });
+
+      document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rating = document.getElementById("feedbackRating").value;
+        const note = document.getElementById("feedbackNote").value.trim();
+
+        state.feedback.unshift({
+          rating,
+          note,
+          ts: Date.now()
+        });
+        saveState();
+        document.getElementById("feedbackNote").value = "";
+        closeFeedbackModal();
+        showToast("Thanks for your feedback!");
+
+        try {
+          const body = new URLSearchParams();
+          body.append("rating", `${rating} / 5`);
+          body.append("message", note || "(No note)");
+          body.append("_subject", `StockBlock Feedback (${rating}★)`);
+          body.append("_captcha", "false");
+          body.append("_url", window.location.href);
+          await fetch(FEEDBACK_ENDPOINT, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body
+          });
+        } catch (err) {}
+      });
+
+      document.getElementById("enablePushBtn").addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("Browser notifications not supported here");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          showToast("Alerts enabled");
+        } else {
+          showToast("Notifications blocked by browser");
+        }
+      });
+
+      document.querySelectorAll(".dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      syncPostalUI();
+      renderInventory();
+      updateAlertBadge();
+    })();
+  </script>
 </body>
 </html>
