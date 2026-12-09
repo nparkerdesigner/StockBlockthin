@@ -1529,7 +1529,17 @@
         { name: "Free-Range Eggs (12 ct)", barcode: "071430019284", zone: "Fridge", qty: 1, daysLeft: 14, unitPrice: 4.60, couponSave: 0.75 },
         { name: "Cheddar Block (8 oz)", barcode: "021000658912", zone: "Fridge", qty: 1, daysLeft: 21, unitPrice: 4.20, couponSave: 0 },
         { name: "Frozen Peas (16 oz)", barcode: "041220773190", zone: "Freezer", qty: 1, daysLeft: 120, unitPrice: 2.80, couponSave: 0.50 },
-        { name: "Olive Oil (750 ml)", barcode: "089142100492", zone: "Pantry", qty: 1, daysLeft: 365, unitPrice: 12.50, couponSave: 2.00 }
+        { name: "Olive Oil (750 ml)", barcode: "089142100492", zone: "Pantry", qty: 1, daysLeft: 365, unitPrice: 12.50, couponSave: 2.00 },
+        { name: "Creamy Peanut Butter (16 oz)", barcode: "048001211618", zone: "Pantry", qty: 1, daysLeft: 180, unitPrice: 4.49, couponSave: 0.75 },
+        { name: "Kellogg's Rice Krispies (12 oz)", barcode: "038000001201", zone: "Pantry", qty: 1, daysLeft: 150, unitPrice: 4.79, couponSave: 1.00 }
+      ];
+
+      const COMMON_PRODUCT_CATALOG = [
+        { name: "Jif Creamy Peanut Butter (16 oz)", barcodes: ["051500241164", "051500241065", "048001211618"], keywords: ["jif", "peanut butter"], zone: "Pantry", daysLeft: 180, unitPrice: 4.49, couponSave: 0.75 },
+        { name: "Kraft Smooth Peanut Butter (500 g)", barcodes: ["068100080501", "068100894122"], keywords: ["kraft peanut butter", "smooth peanut butter"], zone: "Pantry", daysLeft: 180, unitPrice: 5.29, couponSave: 0.50 },
+        { name: "Skippy Creamy Peanut Butter (16.3 oz)", barcodes: ["037600104613", "037600104637"], keywords: ["skippy", "peanut butter"], zone: "Pantry", daysLeft: 180, unitPrice: 4.39, couponSave: 0.75 },
+        { name: "Natural Peanut Butter (16 oz)", barcodes: ["089836185014", "018408001012"], keywords: ["natural peanut butter", "peanut butter"], zone: "Pantry", daysLeft: 120, unitPrice: 5.99, couponSave: 0 },
+        { name: "Kellogg's Rice Krispies Cereal", barcodes: ["038000001201", "038000001218", "064100102506"], keywords: ["rice krispies", "rice crispy", "krispies"], zone: "Pantry", daysLeft: 150, unitPrice: 4.79, couponSave: 1.00 }
       ];
 
       function createDefaultState() {
@@ -2437,10 +2447,20 @@
       /* ----------------------------------------------------------------------
          5. PHYSICAL BLOCK SCANNER SIMULATOR & QUICK-ADD
          ---------------------------------------------------------------------- */
+      function normalizeBarcodeDigits(code) {
+        const digits = String(code || "").replace(/\D+/g, "");
+        return digits;
+      }
+
       function lookupKnownBarcode(code) {
-        const clean = (code || "").trim();
-        if (!clean) return null;
-        const inInv = appState.inventory.find(function (item) { return item.barcode === clean; });
+        const raw = String(code || "").trim();
+        const digits = normalizeBarcodeDigits(raw);
+        if (!raw && !digits) return null;
+
+        const inInv = appState.inventory.find(function (item) {
+          const itemDigits = normalizeBarcodeDigits(item.barcode);
+          return item.barcode === raw || (digits && itemDigits && (itemDigits === digits || itemDigits.endsWith(digits) || digits.endsWith(itemDigits)));
+        });
         if (inInv) {
           return {
             name: inInv.name,
@@ -2451,8 +2471,52 @@
             unitPrice: inInv.unitPrice
           };
         }
-        const inPresets = PRESET_SCANS.find(function (p) { return p.barcode === clean; });
-        return inPresets ? Object.assign({}, inPresets) : null;
+
+        const inPresets = PRESET_SCANS.find(function (p) {
+          const pDigits = normalizeBarcodeDigits(p.barcode);
+          return p.barcode === raw || (digits && pDigits && (pDigits === digits || pDigits.endsWith(digits) || digits.endsWith(pDigits)));
+        });
+        if (inPresets) return Object.assign({}, inPresets);
+
+        const inCatalog = COMMON_PRODUCT_CATALOG.find(function (cat) {
+          return cat.barcodes.some(function (bc) {
+            const cDigits = normalizeBarcodeDigits(bc);
+            return bc === raw || (digits && cDigits && (cDigits === digits || cDigits.endsWith(digits) || digits.endsWith(cDigits)));
+          });
+        });
+        if (inCatalog) {
+          return {
+            name: inCatalog.name,
+            barcode: raw || inCatalog.barcodes[0],
+            zone: inCatalog.zone,
+            qty: 1,
+            daysLeft: inCatalog.daysLeft,
+            unitPrice: inCatalog.unitPrice,
+            couponSave: inCatalog.couponSave || 0
+          };
+        }
+
+        const lower = raw.toLowerCase();
+        if (lower) {
+          const byKeyword = COMMON_PRODUCT_CATALOG.find(function (cat) {
+            return cat.keywords.some(function (kw) {
+              return lower.includes(kw);
+            });
+          });
+          if (byKeyword) {
+            return {
+              name: byKeyword.name,
+              barcode: /^\d+$/.test(raw) ? raw : byKeyword.barcodes[0],
+              zone: byKeyword.zone,
+              qty: 1,
+              daysLeft: byKeyword.daysLeft,
+              unitPrice: byKeyword.unitPrice,
+              couponSave: byKeyword.couponSave || 0
+            };
+          }
+        }
+
+        return null;
       }
 
       function inferZoneAndShelfLife(productData) {
@@ -2484,7 +2548,8 @@
       }
 
       function fetchProductFromOpenFoodFacts(code) {
-        const clean = encodeURIComponent(String(code || "").trim());
+        const cleanDigits = normalizeBarcodeDigits(code) || String(code || "").trim();
+        const clean = encodeURIComponent(cleanDigits);
         const endpoint = "https://world.openfoodfacts.org/api/v2/product/" + clean + ".json";
         return fetch(endpoint)
           .then(function (res) {
@@ -2494,7 +2559,7 @@
           .then(function (data) {
             if (!data || data.status !== 1 || !data.product) return null;
             const p = data.product;
-            const rawName = (p.product_name || p.product_name_en || p.generic_name || "").trim();
+            const rawName = (p.product_name || p.product_name_en || p.product_name_fr || p.generic_name || "").trim();
             if (!rawName) return null;
             const brand = (p.brands || "").split(",")[0].trim();
             const fullName = brand && !rawName.toLowerCase().includes(brand.toLowerCase())
@@ -2553,18 +2618,19 @@
           const matched = lookupKnownBarcode(code);
           if (matched) {
             if (nameField) nameField.value = matched.name;
+            if (barcodeField && matched.barcode) barcodeField.value = matched.barcode;
             if (qtyField) qtyField.value = String(matched.qty);
             if (daysField) daysField.value = String(matched.daysLeft);
             if (priceField) priceField.value = String(matched.unitPrice);
             setPickedZone(matched.zone);
             if (readoutEl) {
-              readoutEl.textContent = sourceLabel + " detected UPC " + code + " -> Matched local item: " + matched.name + " (" + matched.zone + ").";
+              readoutEl.textContent = sourceLabel + " -> Identified product: " + matched.name + " (" + matched.zone + ", $" + Number(matched.unitPrice).toFixed(2) + ").";
             }
             return;
           }
 
           if (readoutEl) {
-            readoutEl.textContent = sourceLabel + " detected code " + code + ". Looking up product catalog...";
+            readoutEl.textContent = sourceLabel + " detected code " + code + ". Searching Open Food Facts for product name...";
           }
 
           fetchProductFromOpenFoodFacts(code).then(function (remoteItem) {
@@ -2575,14 +2641,11 @@
               if (priceField) priceField.value = String(remoteItem.unitPrice);
               setPickedZone(remoteItem.zone);
               if (readoutEl) {
-                readoutEl.textContent = "Found via Open Food Facts: " + remoteItem.name + " -> Suggested " + remoteItem.zone + " (" + remoteItem.daysLeft + "d). Adjust price/zone if needed and sync.";
+                readoutEl.textContent = "Identified via Open Food Facts: " + remoteItem.name + " -> Suggested " + remoteItem.zone + " (" + remoteItem.daysLeft + "d). Adjust price/zone if needed and sync.";
               }
             } else {
-              if (nameField && !nameField.value.trim()) {
-                nameField.value = "Scanned Grocery (" + code.slice(-4) + ")";
-              }
               if (readoutEl) {
-                readoutEl.textContent = "Code " + code + " not in local list or Open Food Facts. Enter or confirm item name and zone, then sync.";
+                readoutEl.textContent = "No product name returned for code " + code + " (try typing 'peanut butter' or 'rice krispies' in Match, or enter the product name manually).";
               }
             }
           });
@@ -2736,11 +2799,13 @@
         if (lookupBtn) {
           lookupBtn.addEventListener("click", function () {
             const codeVal = document.getElementById("scanBarcode").value;
-            if (!codeVal.trim()) {
-              if (readoutEl) readoutEl.textContent = "Enter or scan a UPC/barcode first to match against known items.";
+            const nameVal = document.getElementById("scanItemName").value;
+            const query = codeVal.trim() || nameVal.trim();
+            if (!query) {
+              if (readoutEl) readoutEl.textContent = "Enter or scan a UPC/barcode or product name (like peanut butter or Rice Krispies) first.";
               return;
             }
-            applyScannedBarcodeValue(codeVal, "Lookup");
+            applyScannedBarcodeValue(query, "Lookup");
           });
         }
 
