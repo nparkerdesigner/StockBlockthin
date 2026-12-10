@@ -1,964 +1,506 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="A simple food expiry tracker that helps you use food before it goes to waste.">
-<title>StockBlock — Use Food First</title>
-
+<meta name="description" content="A simple household food inventory to reduce waste, track expiry dates and plan smarter shopping.">
+<title>StockBlock — Household Inventory</title>
 <style>
-:root {
-  --bg: #f7f8fa;
-  --white: #fff;
-  --ink: #101828;
-  --muted: #667085;
-  --line: #e7eaf0;
-  --blue: #2563eb;
-  --blue-dark: #1d4ed8;
-  --blue-soft: #eff6ff;
-  --red: #dc2626;
-  --red-soft: #fef2f2;
-  --amber: #b45309;
-  --amber-soft: #fffbeb;
+:root{--bg:#f5f7f5;--surface:#fff;--soft:#f1f5f2;--ink:#17231c;--muted:#718077;--line:#e5ebe6;--green:#16834a;--green-dark:#11683a;--green-soft:#e7f4eb;--amber:#a9680a;--amber-soft:#fff4df;--red:#bd3e37;--red-soft:#fff0ee;--blue:#315f9d;--blue-soft:#edf4ff;--
+2px 8px rgba(20,35,25,.035),0 12px 28px rgba(20,35,25,.045)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;padding:0 0 calc(88px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;letter-spacing:-.012em;color:var(--ink);b
+at 50% -15%,#edf5ef 0%,var(--bg) 48%);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}button{touch-action:manipulation;cursor:pointer}.topbar{position:sticky;top:0;z-index:20;min-height:62px;padding:12px max(18px,calc((100vw - 760px)/2 + 16px));display:flex;align-items:center;justify-content:space-between;gap:1
+solid rgba(222,231,224,.85)}.brand{display:flex;align-items:center;gap:10px;font-size:1.14rem;font-weight:850;letter-spacing:-.045em}.brand-mark{width:27px;height:27px;border-radius:9px;background:var(--green);display:grid;place-items:center;color:#fff;fo
+0 0 5px var(--green-soft)}.topbar-note{font-size:.76rem;color:var(--muted);font-weight:600}
+.container{max-width:760px;margin:auto;padding:22px 16px 28px}.view{display:none;flex-direction:column;gap:16px}.view.active{display:flex}.card{background:var(--surface);border:1px solid #e7ece8;border-radius:19px;padding:18px;box-shadow:var(--shadow)}.sectio
+.scan-layout{display:grid;grid-template-columns:1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:.74rem;color:#65736a;font-weight:750}.input,.select{width:100%;min-width:0;border:1px solid #dfe7e1;border-radius
+13px;background:#fff;color:var(--ink);font-size:16px;appearance:none}.select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23718077' d='M2 4l4 4 4-4'/%3E%3C/s
+13px center;padding-right:34px}.input:focus,.select:focus{outline:none;border-color:#72ad85;box-shadow:0 0 0 3px rgba(22,131,74,.1)}.scan-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.btn{border:0;border-radius:12px;mi
+14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:.86rem;font-weight:750;white-space:nowrap;transition:transform .15s,background .15s}.btn:active{transform:scale(.98)}.btn-primary{background:var(--green);color:#fff;box-s
+2px 5px rgba(22,131,74,.14)}.btn-primary:hover{background:var(--green-dark)}.btn-soft{background:#f7f9f7;border:1px solid #e4eae5;color:#33443a}.btn-small{min-height:34px;padding:7px 10px;font-size:.76rem;border-radius:10px}.btn-danger{background:var(--re
+solid var(--line)}.video-box.active{display:block}.video-box.scanner-active{min-height:250px}.video-box video{display:block;width:100%;max-height:330px;object-fit:cover}.scanner-reader{display:none;position:absolute;inset:0;z-index:1;overflow:hidden}.scan
+video{width:100%!important;height:100%!important;max-height:330px!important;object-fit:cover!important}.scanner-reader canvas{display:none!important}.scanner-reader #scannerReader__dashboard_section_csr{display:none!important}.scan-frame{z-index:2;positio
+13%;border:2px solid rgba(255,255,255,.88);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.13);pointer-events:none}.scan-frame:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#70d69a;box-shadow:0 0 12px #70d69a}.statu
+12px;border-radius:12px;background:#f6f9f6;border:1px solid #e8eee9;color:#65736a;font-size:.79rem;line-height:1.45}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{padding:13px 12px;border:1px solid #e8ede9;border-radius:15px;background:#fbfcfb;min-width:0}.stat-value{font-size:1.35rem;font-weight:850;letter-spacing:-.05em}.stat-label{font-size:.7
+.stat-value{color:var(--amber)}.stat.alert .stat-value{color:var(--red)}
+.filter-row{display:flex;gap:7px;overflow-x:auto;padding:1px 0 3px;scrollbar-width:none}.filter-row::-webkit-scrollbar{display:none}.filter{border:1px solid #e3e9e4;background:#fff;color:var(--muted);padding:8px 13px;border-radius:999px;font-size:.78rem;font-
+14px;border:1px solid #e8ede9;border-radius:15px;background:#fff;box-shadow:0 1px 3px rgba(20,35,25,.025)}.item-main{min-width:0;flex:1}.item-name{font-size:.91rem;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ite
+solid #e5ebe6;border-radius:10px;background:#f4f7f4;color:var(--ink);font-weight:850;font-size:1rem}.qty-number{min-width:22px;text-align:center;font-size:.86rem;font-weight:850}.pill{font-size:.67rem;font-weight:800;padding:4px 8px;border-radius:999px;wh
+14px;text-align:center;color:var(--muted);font-size:.82rem;line-height:1.5;border:1px dashed #dfe7e1;border-radius:14px;background:#fbfcfb}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:rgba(250,252,250,.94);backdrop-filter:blur(12px);border-top:1px solid
+#e4eae5;box-shadow:0 -8px 24px rgba(20,35,25,.035)}.dock-btn{border:0;background:transparent;color:#758178;min-height:44px;border-radius:13px;font-size:.82rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}.dock-btn.active{
+6px;font-size:.65rem}.badge-count.hidden{display:none}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(16,29,21,.5);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}.modal-backdrop.open{display:flex}.modal{width:100%;max-width:440px;max-height:92vh;ov
+solid rgba(255,255,255,.7);border-radius:22px;padding:20px;box-shadow:0 24px 70px rgba(10,25,15,.25);display:flex;flex-direction:column;gap:13px}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.modal-title{font-size:
+solid var(--line);background:#f7f9f7;border-radius:10px;padding:7px 10px;color:var(--muted);font-weight:800}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qty-picker{display:flex;align-items:center;gap:9px;flex-shrink:0}.qty-row{display:
+.select{padding:10px 26px 10px 9px;font-size:.8rem;background-position:right 8px center;min-width:0}.qty-picker button{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--soft);font-weight:850;font-size:1.1rem}.qty-pick
+span{font-weight:850;min-width:22px;text-align:center}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:3px}.toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-10px);z-index:70;max-width:calc(100vw - 28px);padding:10px
+15px;border-radius:13px;background:var(--ink);color:#fff;font-size:.8rem;font-weight:700;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 25px rgba(10,25,15,.2);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.shop-form{display:grid;grid-template-columns:minmax(0,1fr) 115px auto;gap:8px;align-items:end}.quick-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.quick-pill{border:1px solid #e2eae4;background:#f7faf7;color:#355341;border-radius:999px;padding:7
+10px;font-size:.72rem;font-weight:750}.deal-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid #e8ede9;border-radius:14px;background:#fbfcfb}.temperature-grid{display:grid;grid-template-columns:1
+1fr;gap:10px}.temperature-result{font-size:.73rem;color:var(--muted);margin-top:4px}.temperature-result.good{color:var(--green-dark)}.temperature-result.bad{color:var(--red)}.muted-note{font-size:.72rem;color:var(--muted);line-height:1.45;margin-top:9px}.
+@media(min-width:620px){.scan-layout{grid-template-columns:1fr 170px;align-items:end}.scan-actions{grid-template-columns:1fr 1fr}.container{padding-top:26px}.card{padding:20px}}@media(max-width:520px){.container{padding:15px 12px 22px}.card{padding:15px;borde
+1fr}.shop-form button{grid-column:1/-1}.modal-grid{grid-template-columns:1fr 1fr}.item-card{padding:11px}.item-actions{gap:3px}.qty-btn{width:29px;height:30px}.stat{padding:11px 9px}.stat-value{font-size:1.2rem}}
+.feedback-stars{display:flex;gap:7px;align-items:center}.star-btn{border:1px solid #e5ebe6;background:#f7f9f7;color:#c7d0c9;border-radius:11px;width:43px;height:42px;font-size:1.55rem;line-height:1}.star-btn.selected{color:#e5a323;background:#fff8e9;border-co
+solid #dfe7e1;border-radius:12px;padding:12px 13px;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.45}.feedback-text:focus{outline:none;border-color:#72ad85;box-shadow:0 0 0 3px rgba(22,131,74,.1)}.feedback-text:disabled{opacity
+.inventory-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:2px 0 3px}.search-wrap{position:relative}.search-wrap .input{padding-left:38px;background:#fbfcfb}.search-icon{position:absolute;left:13px;top:50%;transfo
+10px;font-size:.72rem}.expiry-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.expiry-chip{border:1px solid #e3eae4;background:#f7faf7;color:#355341;border-radius:999px;padding:7px 10px;font-size:.72rem;font-weight:750}.stat{cursor:pointer;tr
+.15s,background .15s}.stat:focus-visible,.filter:focus-visible,.btn:focus-visible,.dock-btn:focus-visible{outline:3px solid rgba(22,131,74,.24);outline-offset:2px}.stat.active{border-color:#79b88c;background:#f0f8f2}.saved-indicator{display:inline-flex;al
+.star-btn:focus-visible{outline:3px solid rgba(22,131,74,.25);outline-offset:2px}
+@media(max-width:420px){.inventory-tools{grid-template-columns:1fr}.backup-actions{justify-content:flex-start}.backup-btn{flex:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+/* Minimal monochrome + blue visual system */
+:root{
+--bg:#f5f7fa;--surface:#ffffff;--soft:#f2f5f9;--ink:#111827;--muted:#697586;
+--line:#e5e9f0;--green:#2563eb;--green-dark:#1d4ed8;--green-soft:#eaf1ff;
+--amber:#a16207;--amber-soft:#fff7e6;--red:#dc2626;--red-soft:#fff0f0;
+--blue:#2563eb;--blue-soft:#eaf1ff;--radius:16px;
+--shadow:0 1px 2px rgba(16,24,40,.03),0 8px 24px rgba(16,24,40,.045)
 }
-
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-  letter-spacing: -.02em;
-  -webkit-font-smoothing: antialiased;
-  padding-bottom: 32px;
+body{background:var(--bg);color:var(--ink);letter-spacing:-.018em}
+.topbar{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.brand{font-size:1.08rem;letter-spacing:-.04em}.brand-mark{background:#111827;box-shadow:none;border-radius:8px}
+.topbar-note,.section-sub,.hero-copy,.item-meta{color:var(--muted)}
+.container{padding-top:24px}
+.card{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.eyebrow{color:var(--blue)}
+.hero-title{font-size:1.38rem;letter-spacing:-.05em}
+.input,.select{border:1px solid #d9e0ea;border-radius:11px;background-color:#fff;color:var(--ink)}
+.input:focus,.select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(37,99,235,.12);outline:none}
+.btn{border-radius:11px;box-shadow:none}
+.btn-primary{background:#2563eb;color:#fff}.btn-primary:hover{background:#1d4ed8}
+.btn-soft{background:#f7f9fc;border:1px solid #e4e9f1;color:#263244}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.status-note{background:#f7f9fc;border-color:var(--line);color:var(--muted)}
+.stat{background:#fff;border-color:var(--line);border-radius:13px}
+.stat.warn .stat-value{color:var(--amber)}.stat.alert .stat-value{color:var(--red)}
+.filter{background:#fff;border-color:var(--line);color:#667085}
+.filter.active{background:#111827;border-color:#111827;color:#fff}
+.item-card{border:1px solid var(--line);border-radius:13px;box-shadow:none;background:#fff}
+.qty-btn{border-color:var(--line);background:#f5f7fa;color:#111827}
+.pill.ok{background:#eef2f6;color:#344054}.pill.soon{background:var(--amber-soft);color:var(--amber)}
+.pill.expired{background:var(--red-soft);color:var(--red)}.pill.low{background:var(--blue-soft);color:#1d4ed8}
+.empty{border-color:#dce3ed;background:#fafbfd;color:var(--muted)}
+.dock{background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -5px 20px rgba(16,24,40,.035)}
+.dock-btn{color:#7b8493}.dock-btn.active{background:#eaf1ff;color:#1d4ed8}
+.modal-backdrop{background:rgba(15,23,42,.48)}.modal{border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(15,23,42,.2)}
+.close-btn{border-color:var(--line);background:#f7f9fc;color:#667085}
+.qty-picker button{border-color:var(--line);background:#f5f7fa}
+.toast{background:#111827;box-shadow:0 8px 25px rgba(15,23,42,.18)}
+.quick-pill{border-color:var(--line);background:#f7f9fc;color:#344054}
+.scan-frame:after{background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+.video-box{border-color:#1f2937}
+@media(hover:hover){.item-card:hover{border-color:#cbd5e1}.btn-soft:hover,.quick-pill:hover{background:#eef2f7}}
+/* STOCKBLOCK — minimal monochrome + blue visual system */
+:root{
+--bg:#f6f7f9;--surface:#fff;--soft:#f1f3f6;--ink:#101828;--muted:#667085;
+--line:#e4e7ec;--green:#2563eb;--green-dark:#1d4ed8;--green-soft:#eff6ff;
+--amber:#a16207;--amber-soft:#fff7e6;--red:#dc2626;--red-soft:#fef2f2;
+--blue:#2563eb;--blue-soft:#eff6ff;--radius:16px;
+--shadow:0 1px 2px rgba(16,24,40,.03),0 8px 24px rgba(16,24,40,.045)
 }
-
-button, input { font: inherit; }
-button { cursor: pointer; touch-action: manipulation; }
-
-header {
-  height: 64px;
-  background: rgba(255,255,255,.92);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 max(20px, calc((100vw - 680px)/2 + 20px));
-  position: sticky;
-  top: 0;
-  z-index: 5;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -.06em;
-}
-
-.logo {
-  width: 29px;
-  height: 29px;
-  border-radius: 9px;
-  background: var(--ink);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.header-note {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-main {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 30px 18px 48px;
-}
-
-.intro { margin: 0 0 24px; }
-
-.eyebrow {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .1em;
-  color: var(--blue);
-  margin-bottom: 9px;
-}
-
-.headline {
-  font-size: clamp(27px, 6vw, 36px);
-  line-height: 1.08;
-  letter-spacing: -.065em;
-  font-weight: 850;
-  margin: 0;
-}
-
-.subhead {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.5;
-  margin: 9px 0 0;
-}
-
-.add-card, .panel {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-  box-shadow: 0 3px 12px rgba(16,24,40,.025);
-}
-
-.add-card { margin-bottom: 15px; }
-
-.add-row {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 145px auto;
-  gap: 9px;
-  align-items: end;
-}
-
-.field { min-width: 0; }
-
-.field label {
-  display: block;
-  font-size: 11px;
-  font-weight: 750;
-  color: var(--muted);
-  margin: 0 0 7px;
-}
-
-.field input {
-  width: 100%;
-  height: 45px;
-  border: 1px solid #dce1e9;
-  border-radius: 11px;
-  padding: 0 12px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 16px;
-  outline: none;
-}
-
-.field input:focus {
-  border-color: #78a5ff;
-  box-shadow: 0 0 0 3px rgba(37,99,235,.11);
-}
-
-.primary {
-  height: 45px;
-  border: 0;
-  border-radius: 11px;
-  padding: 0 17px;
-  background: var(--blue);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.primary:active {
-  background: var(--blue-dark);
-  transform: scale(.98);
-}
-
-.quick-dates {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-.quick-label {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 650;
-  margin-right: 2px;
-}
-
-.quick {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 10px;
-  background: #fff;
-  color: #344054;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.quick.selected {
-  border-color: #a9c5ff;
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 22px 2px 12px;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -.04em;
-}
-
-.summary-copy {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-.count {
-  font-size: 12px;
-  font-weight: 750;
-  background: var(--blue-soft);
-  color: var(--blue);
-  padding: 7px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.chart-card {
-  padding: 16px 18px 13px;
-  margin-bottom: 15px;
-}
-
-.chart-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.chart-title {
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.chart-caption {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.chart {
-  height: 94px;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 14px 2px 0;
-}
-
-.day-col {
-  height: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
-}
-
-.bar-track {
-  height: 55px;
-  width: 100%;
-  max-width: 34px;
-  border-radius: 7px;
-  background: #f1f3f7;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-}
-
-.bar {
-  width: 100%;
-  min-height: 0;
-  border-radius: 7px 7px 3px 3px;
-  background: #8db5ff;
-  transition: height .2s;
-}
-
-.bar.today { background: var(--blue); }
-
-.day-label {
-  font-size: 10px;
-  color: var(--muted);
-  font-weight: 650;
-}
-
-.day-label.today {
-  color: var(--blue);
-  font-weight: 800;
-}
-
-.item-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.food-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  min-width: 0;
-}
-
-.date-mark {
-  width: 42px;
-  height: 45px;
-  flex: 0 0 42px;
-  border-radius: 11px;
-  background: #f2f5fa;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.date-mark strong {
-  font-size: 15px;
-  line-height: 1.05;
-}
-
-.date-mark span {
-  font-size: 9px;
-  text-transform: uppercase;
-  font-weight: 800;
-  color: var(--muted);
-  margin-top: 3px;
-}
-
-.food-item.soon .date-mark {
-  background: var(--amber-soft);
-  color: var(--amber);
-}
-
-.food-item.expired .date-mark {
-  background: var(--red-soft);
-  color: var(--red);
-}
-
-.food-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.food-name {
-  font-size: 13px;
-  font-weight: 800;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.food-meta {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-.food-status {
-  font-size: 10px;
-  font-weight: 750;
-  margin-top: 5px;
-  color: var(--muted);
-}
-
-.food-item.soon .food-status { color: var(--amber); }
-.food-item.expired .food-status { color: var(--red); }
-
-.item-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.used-btn {
-  height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--blue-soft);
-  color: var(--blue);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.more-btn {
-  width: 32px;
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #fff;
-  color: #667085;
-  font-size: 17px;
-}
-
-.empty {
-  padding: 30px 15px;
-  text-align: center;
-  border: 1px dashed #d7dce5;
-  border-radius: 14px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-  background: #fff;
-}
-
-.empty strong {
-  display: block;
-  color: var(--ink);
-  font-size: 14px;
-  margin-bottom: 5px;
-}
-
-.footer-note {
-  text-align: center;
-  color: #98a2b3;
-  font-size: 10px;
-  line-height: 1.5;
-  margin-top: 22px;
-}
-
-.toast {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translate(-50%,12px);
-  opacity: 0;
-  pointer-events: none;
-  background: #111827;
-  color: #fff;
-  border-radius: 12px;
-  padding: 11px 14px;
-  font-size: 12px;
-  font-weight: 650;
-  box-shadow: 0 8px 28px #1018282b;
-  transition: .2s;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  white-space: nowrap;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%,0);
-}
-
-.undo {
-  border: 0;
-  background: transparent;
-  color: #93baff;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 0;
-}
-
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  background: #10182880;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  z-index: 20;
-}
-
-.dialog-backdrop.open { display: flex; }
-
-.dialog {
-  width: 100%;
-  max-width: 360px;
-  background: #fff;
-  border-radius: 18px;
-  padding: 19px;
-  box-shadow: 0 20px 60px #10182840;
-}
-
-.dialog h2 {
-  font-size: 17px;
-  margin: 0 0 15px;
-}
-
-.dialog .field { margin-bottom: 12px; }
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.secondary {
-  height: 40px;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 750;
-  color: #344054;
-}
-
-@media(max-width:560px) {
-  main { padding: 25px 14px 38px; }
-  .add-row { grid-template-columns: minmax(0,1fr) 120px; }
-  .add-row .primary {
-    grid-column: 1/-1;
-    width: 100%;
-    height: 43px;
-  }
-  .add-card, .panel { padding: 15px; }
-  .headline { font-size: 31px; }
-  .header-note { font-size: 11px; }
-  .item-actions { gap: 4px; }
-  .used-btn { padding: 0 8px; }
-  .chart { gap: 5px; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *, *:before, *:after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-  }
-}
+body{color:var(--ink);background:var(--bg);letter-spacing:-.02em}
+.topbar,.dock{background:rgba(255,255,255,.94);border-color:var(--line);backdrop-filter:blur(18px)}
+.brand-mark{background:#111827;box-shadow:none;border-radius:8px}
+.card,.modal{background:#fff;border-color:var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.eyebrow{color:var(--blue)}
+.input,.select{border-color:#d0d5dd;border-radius:11px;background-color:#fff}
+.input:focus,.select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.btn{border-radius:11px;box-shadow:none}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-soft,.quick-pill{background:#f8fafc;border-color:#e4e7ec;color:#344054}
+.status-note{background:#f8fafc;border-color:var(--line);color:var(--muted)}
+.stat{background:#fff;border-color:var(--line);border-radius:14px}
+.stat-value{color:#101828}
+.stat.warn .stat-value{color:var(--amber)}.stat.alert .stat-value{color:var(--red)}
+.filter{border-color:var(--line);color:#667085}
+.filter.active{background:#111827;border-color:#111827;color:#fff}
+.item-card{border-color:var(--line);border-radius:14px;box-shadow:none}
+.item-meta{color:#667085}
+.qty-btn{background:#f8fafc;border-color:var(--line);color:#101828}
+.pill.ok{background:#f2f4f7;color:#344054}
+.pill.low{background:#eff6ff;color:#1d4ed8}
+.pill.soon{background:#fff7e6;color:#a16207}
+.pill.expired{background:#fef2f2;color:#dc2626}
+.empty{background:#fff;border-color:#d0d5dd;color:#667085}
+.dock{border-color:var(--line);box-shadow:0 -6px 22px rgba(16,24,40,.035)}
+.dock-btn{color:#667085}.dock-btn.active{background:#eff6ff;color:#1d4ed8}
+.badge-count{background:#dc2626}
+.close-btn{background:#f8fafc;border-color:var(--line);color:#667085}
+.qty-picker button{background:#f8fafc;border-color:var(--line)}
+.toast{background:#111827;box-shadow:0 8px 25px rgba(16,24,40,.18)}
+.scan-frame:after{background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+.video-box{background:#101828;border-color:#d0d5dd}
+.star-btn.selected{color:#2563eb}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
+@media(hover:hover){.item-card:hover{border-color:#cbd5e1}.btn-soft:hover,.quick-pill:hover{background:#eef2f7}}
+/* StockBlock UX refresh: quiet surfaces, clear hierarchy, high-contrast actions */
+:root{--bg:#f5f7fa;--surface:#fff;--soft:#f2f4f7;--ink:#101828;--muted:#667085;--line:#e4e7ec;--green:#2563eb;--green-dark:#1d4ed8;--green-soft:#eff6ff;--blue:#2563eb;--blue-soft:#eff6ff;--amber:#a16207;--amber-soft:#fff7e6;--red:#dc2626;--red-soft:#fef2f2;--
+1px 2px rgba(16,24,40,.03),0 8px 24px rgba(16,24,40,.045)}
+body{background:var(--bg);color:var(--ink);letter-spacing:-.018em}
+.topbar{background:rgba(255,255,255,.94);border-bottom-color:var(--line);backdrop-filter:blur(18px)}
+.brand-mark{background:#111827;box-shadow:none;border-radius:8px}
+.topbar-note{font-size:.72rem;color:#667085}
+.container{max-width:700px;padding:18px 16px 30px}
+.view{gap:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}
+.eyebrow{color:#2563eb;font-size:.66rem;letter-spacing:.1em}
+.hero-title{font-size:1.42rem;letter-spacing:-.055em}
+.hero-copy,.section-sub{color:#667085}
+.saved-indicator{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;color:#667085}
+.saved-indicator:before{content:"";width:7px;height:7px;border-radius:50%;background:#2563eb}
+.section-title{color:#101828;letter-spacing:-.03em}
+.field label{color:#475467}
+.input,.select,.feedback-text{border:1px solid #d0d5dd;border-radius:11px;background:#fff;color:#101828;min-height:44px}
+.input::placeholder,.feedback-text::placeholder{color:#98a2b3}
+.input:focus,.select:focus,.feedback-text:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(37,99,235,.12);outline:none}
+.btn{min-height:44px;border-radius:11px;box-shadow:none;font-weight:750}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-soft{background:#f8fafc;border:1px solid #e4e7ec;color:#344054}
+.btn-soft:hover{background:#f2f4f7}
+.scan-actions{grid-template-columns:1fr 1fr;gap:8px}
+.scan-actions .btn{width:100%;white-space:normal}
+.status-note{background:#f8fafc;border:1px solid #eaecf0;color:#667085}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:none;transition:border-color .15s,background .15s}
+.stat.active{border-color:#93c5fd;background:#eff6ff}
+.stat-value{color:#101828}
+.stat.warn .stat-value{color:#a16207}.stat.alert .stat-value{color:#dc2626}
+.filter{background:#fff;border-color:var(--line);color:#667085;padding:9px 14px}
+.filter.active{background:#111827;border-color:#111827;color:#fff}
+.item-card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:none;padding:13px}
+.item-name{color:#101828}
+.item-meta{color:#667085}
+.qty-btn{width:36px;height:36px;background:#f8fafc;border:1px solid var(--line);color:#101828}
+.pill.ok{background:#f2f4f7;color:#344054}.pill.low{background:#eff6ff;color:#1d4ed8}.pill.soon{background:#fff7e6;color:#a16207}.pill.expired{background:#fef2f2;color:#dc2626}
+.empty{background:#fff;border:1px dashed #d0d5dd;color:#667085;border-radius:13px}
+.dock{background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 22px rgba(16,24,40,.04);backdrop-filter:blur(18px)}
+.dock-btn{min-height:48px;color:#667085;border-radius:12px}.dock-btn.active{background:#eff6ff;color:#1d4ed8}
+.modal-backdrop{background:rgba(16,24,40,.48)}
+.modal{border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(16,24,40,.2);gap:12px}
+.modal-title{color:#101828}.modal-sub{color:#667085}
+.close-btn{background:#f8fafc;border:1px solid var(--line);color:#667085;min-width:36px;min-height:36px}
+.qty-picker button{background:#f8fafc;border:1px solid var(--line)}
+.expiry-chip,.quick-pill{background:#f8fafc;border:1px solid var(--line);color:#344054;border-radius:999px;padding:8px 11px}
+.expiry-chip:focus-visible,.quick-pill:focus-visible{outline:3px solid rgba(37,99,235,.2);outline-offset:2px}
+.toast{background:#111827;box-shadow:0 8px 25px rgba(16,24,40,.18)}
+.scan-frame:after{background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+.video-box{background:#101828;border-color:#d0d5dd}
+.star-btn.selected{color:#2563eb}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
+.optional-details{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#f8fafc}
+.optional-details summary{font-size:.78rem;font-weight:750;color:#344054;cursor:pointer;list-style:none}
+.optional-details summary::-webkit-details-marker,.feedback-details>summary::-webkit-details-marker{display:none}
+.optional-details[open] summary{margin-bottom:10px}
+.feedback-details{padding:0;overflow:hidden}
+.feedback-details>summary{display:flex;flex-direction:column;gap:4px;padding:16px;cursor:pointer;list-style:none}
+.feedback-details[open]>summary{border-bottom:1px solid var(--line)}
+.feedback-details form{padding:16px}
+.feedback-details .section-sub{margin:0}
+#dealsCard[hidden]{display:none!important}
+.backup-actions{gap:7px}
+.small-link{color:#2563eb;font-weight:700;font-size:.75rem}
+@media(max-width:520px){.topbar{padding-left:16px;padding-right:16px}.topbar-note{max-width:145px;text-align:right;line-height:1.25}.container{padding:14px 12px 24px}.card{padding:15px}.scan-actions{grid-template-columns:1fr 1fr}.scan-row{grid-template-column
+auto}.scan-row .btn{padding-left:12px;padding-right:12px}.shop-form{grid-template-columns:minmax(0,1fr) 98px auto;gap:6px}.shop-form .btn{padding-left:11px;padding-right:11px}.modal{padding:17px;max-height:90dvh}.modal-actions{position:sticky;bottom:-17px
+0 max(2px,env(safe-area-inset-bottom));margin-top:0}.backup-btn{font-size:.7rem;padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* MVP refinement: one job, one primary action, one useful visual */
+:root{--bg:#f6f7f9;--surface:#fff;--soft:#f1f3f6;--ink:#101828;--muted:#667085;--line:#e4e7ec;--green:#2563eb;--green-dark:#1d4ed8;--green-soft:#eff6ff;--blue:#2563eb;--blue-soft:#eff6ff;--radius:16px;--shadow:0 1px 2px rgba(16,24,40,.025),0 6px 20px
+rgba(16,24,40,.035)}
+body{background:var(--bg);color:var(--ink)}.topbar,.dock{background:rgba(255,255,255,.96);border-color:var(--line);backdrop-filter:blur(18px)}.brand-mark{background:#111827;box-shadow:none}.card,.modal{background:#fff;border-color:var(--line);border-radius:16
+0 0 3px rgba(37,99,235,.12)}.status-note{background:#f8fafc;border-color:var(--line);color:var(--muted)}.stat-grid{display:none}.alerts-card{display:none}.inventory-list{gap:8px}.item-card{border:1px solid var(--line);border-radius:13px;box-shadow:none}.p
+.used-btn{border:0;border-radius:9px;min-height:34px;padding:0 11px;background:var(--blue-soft);color:var(--blue);font-size:.75rem;font-weight:800}.used-btn:disabled{opacity:.4;cursor:not-allowed}.expiry-chart-card{padding:15px 17px 12px}.chart-heading{displa
+9px;border-radius:999px;white-space:nowrap}.expiry-chart{height:83px;display:flex;align-items:flex-end;gap:8px;padding:10px 2px 0}.chart-day{height:100%;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:
+7px 3px 3px;background:#9bbcff;transition:height .2s}.chart-bar.today{background:var(--blue)}.chart-label{font-size:10px;color:var(--muted);font-weight:650}.chart-label.today{color:var(--blue);font-weight:800}.inventory-tools{margin-top:1px}.small-link{co
+0 12px #60a5fa}.video-box{border-color:#1f2937}
+@media(max-width:520px){.expiry-chart{gap:5px}.expiry-chart-card{padding:14px}.used-btn{padding:0 9px}.item-actions{gap:5px}}
+/* Food-to-meal suggestions and personal low-stock thresholds */
+.recipe-panel{padding:16px}.recipe-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.recipe-kicker{font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:5px}.recipe-grid{
+solid var(--line);border-radius:13px;padding:13px;background:#fff}.recipe-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.recipe-name{font-size:.9rem;font-weight:800}.recipe-fit{font-size:.67rem;color:var(--blue);font-weigh
+8px;border-radius:999px;white-space:nowrap}.recipe-meta{font-size:.74rem;color:var(--muted);line-height:1.45;margin-top:6px}.recipe-card details{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}.recipe-card summary{font-size:.75rem;font-wei
+0 0}.recipe-empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.5;margin-top:12px}.threshold-field input{max-width:110px}.flyer-note{font-size:.7rem;color:var(--muted);line-height:1.45;marg
+.alerts-card{display:block}
+@media(min-width:560px){.recipe-grid{grid-template-columns:1fr 1fr}}
+/* StockBlock signature features */
+.feature-stack{display:grid;gap:12px}.feature-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px}.feature-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}.feature-title{font-size
+8px;border-radius:999px;white-space:nowrap}.feature-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.feature-list{display:grid;gap:8px}.feature-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 11px;border
+solid var(--line);border-radius:11px;background:#fbfcfe}.feature-row strong{font-size:.8rem}.feature-row small{display:block;color:var(--muted);font-size:.7rem;margin-top:3px;line-height:1.35}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax
+solid var(--line);border-radius:12px;background:#f8fafc}.metric-value{font-size:1.25rem;font-weight:900;letter-spacing:-.04em}.metric-label{font-size:.68rem;color:var(--muted);margin-top:3px}.feature-textarea{width:100%;min-height:72px;resize:vertical;bor
+solid #d0d5dd;border-radius:11px;padding:11px;font:inherit;font-size:15px}.feature-textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(37,99,235,.12)}.dock{grid-template-columns:repeat(3,1fr)}.rescue-highlight{border-color:#bfdbfe;b
+0%,#f4f8ff 100%)}.notice-line{font-size:.68rem;color:var(--muted);line-height:1.45;margin-top:8px}
+@media(max-width:520px){.feature-card{padding:13px}.metric-value{font-size:1.12rem}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="brand"><span class="logo">S</span>StockBlock</div>
-  <div class="header-note">Less waste. Less effort.</div>
-</header>
-
-<main>
-  <section class="intro">
-    <div class="eyebrow">Your food, at a glance</div>
-    <h1 class="headline">Use what you have.<br>Before it goes.</h1>
-    <p class="subhead">A simple list that puts the food you should use next right at the top.</p>
-  </section>
-
-  <section class="add-card" aria-label="Add food">
-    <form id="addForm">
-      <div class="add-row">
-        <div class="field">
-          <label for="foodName">WHAT DID YOU BUY?</label>
-          <input id="foodName" maxlength="60" placeholder="e.g. Strawberries" autocomplete="off" required>
-        </div>
-
-        <div class="field">
-          <label for="foodDate">BEST BEFORE</label>
-          <input id="foodDate" type="date" required>
-        </div>
-
-        <button class="primary" type="submit">＋ Add food</button>
-      </div>
-
-      <div class="quick-dates">
-        <span class="quick-label">Quick date:</span>
-        <button class="quick" type="button" data-days="3">3 days</button>
-        <button class="quick" type="button" data-days="7">1 week</button>
-        <button class="quick" type="button" data-days="14">2 weeks</button>
-        <button class="quick" type="button" data-days="30">1 month</button>
-      </div>
-    </form>
-  </section>
-
-  <div class="summary">
-    <div>
-      <div class="section-title">Use these first</div>
-      <div class="summary-copy" id="summaryCopy">Your soonest-dated food appears here.</div>
-    </div>
-    <div class="count" id="itemCount">0 items</div>
-  </div>
-
-  <section class="panel chart-card" aria-label="Expiry overview">
-    <div class="chart-head">
-      <span class="chart-title">Coming up this week</span>
-      <span class="chart-caption">Items by day</span>
-    </div>
-    <div class="chart" id="expiryChart" role="img" aria-label="Food expiry dates over the next seven days"></div>
-  </section>
-
-  <section class="item-list" id="itemList" aria-live="polite"></section>
-
-  <p class="footer-note">Your list is saved on this device. StockBlock doesn't need an account.</p>
+<header class="topbar"><div class="brand"><span class="brand-mark">S</span><span>StockBlock</span></div><div class="topbar-note">Scan it. Know it. Use it. Save it.</div></header>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<main class="container">
+<section class="view active" id="view-inventory" aria-label="Household inventory">
+<div class="card">
+<div class="eyebrow">YOUR KITCHEN, AT A GLANCE</div><div class="hero-title">Know what you have.</div><div class="hero-copy">Your fridge, freezer and pantry — organized around what to use, what to cook and what to buy next.</div><div class="saved-indicator
+style="margin-top:10px">Saved automatically on this device</div>
+<div style="height:16px"></div>
+<div class="section-head"><div><div class="section-title">Add groceries</div><div class="section-sub">Scan a barcode or type a name. That’s it.</div></div></div>
+<form id="lookupForm"><div class="scan-layout"><div class="field"><label for="lookupInput">Food name or barcode</label><div class="scan-row"><input id="lookupInput" class="input" placeholder="e.g. Milk, eggs, or barcode" autocomplete="off" enterkeyhint="g
+class="btn btn-soft" type="submit">Continue</button></div></div><div class="field"><label for="lookupZone">Put it in</label><select id="lookupZone" class="select"><option>Fridge</option><option>Freezer</option><option>Pantry</option></select></div></div><
+<div class="scan-actions"><button type="button" class="btn btn-primary" id="toggleCamBtn">■ &nbsp; Scan with camera</button><button type="button" class="btn btn-soft" id="manualAddBtn">■ &nbsp; Enter details manually</button></div>
+<div class="video-box" id="videoBox"><video id="camVideo" playsinline webkit-playsinline muted autoplay></video><div id="scannerReader" class="scanner-reader"></div><div class="scan-frame"></div></div>
+<div class="status-note" id="scanStatus" aria-live="polite">Ready when you are. Scan an item as you put it away.</div>
+</div>
+<div class="stat-grid"><button class="stat" id="statAll" type="button" aria-label="Show all inventory"><div class="stat-value" id="totalCount">0</div><div class="stat-label">Items tracked</div></button><button class="stat warn" id="statExpiring" type="butto
+aria-label="Show items expiring soon"><div class="stat-value" id="expiringCount">0</div><div class="stat-label">Expiring soon</div></button><button class="stat alert" id="statLow" type="button" aria-label="Show low stock items"><div class="stat-value"
+id="lowCount">0</div><div class="stat-label">Low or out</div></button></div>
+<div class="section-head" style="margin:2px 1px -5px"><div><div class="section-title">Use these first</div><div class="section-sub">Your soonest-dated groceries are automatically at the top.</div></div></div>
+<section class="card expiry-chart-card" aria-label="Expiry overview"><div class="chart-heading"><div><div class="section-title">This week</div><div class="section-sub" id="expiryChartSummary">Upcoming best-before dates</div></div><span class="chart-total"
+id="expiryChartTotal">0 due</span></div><div class="expiry-chart" id="expiryChart" role="img" aria-label="Food expiry dates over the next seven days"></div></section>
+<section class="card recipe-panel" aria-label="Recipe ideas from your inventory"><div class="recipe-intro"><div><div class="recipe-kicker">Make something with what you have</div><div class="section-title">What can I make?</div><div class="section-sub">Ideas
+based on your groceries, prioritizing food that needs using first.</div></div><span class="recipe-fit">Your food</span></div><div class="recipe-grid" id="recipeIdeas"></div></section>
+<section class="feature-card rescue-highlight" aria-label="Food Rescue Mode"><div class="feature-head"><div><div class="recipe-kicker">StockBlock signature feature</div><div class="feature-title">■ Food Rescue Mode</div><div class="feature-copy">Find
+the food that needs attention and turn it into your next meal.</div></div><span class="feature-chip">Rescue food</span></div><div id="rescueSummary" class="feature-list"></div><div class="feature-actions"><button class="btn btn-primary btn-small"
+id="rescueBtn" type="button">Build my rescue plan</button><button class="btn btn-soft btn-small" id="rescueShopBtn" type="button">Shop missing ingredients</button></div><div id="rescuePlan" class="feature-copy" aria-live="polite"></div></section>
+<section class="feature-card" aria-label="Leftover transformation"><div class="feature-head"><div><div class="feature-title">Leftover transformation</div><div class="feature-copy">Tell StockBlock what leftovers you have and get ideas for using them.</div></
+class="feature-chip">Use it up</span></div><textarea class="feature-textarea" id="leftoverInput" placeholder="e.g. cooked chicken, half a pepper, leftover rice"></textarea><div class="feature-actions"><button class="btn btn-soft btn-small" id="leftoverIde
+type="button">Find leftover ideas</button></div><div id="leftoverResults" class="feature-list" style="margin-top:9px"></div></section>
+<div class="inventory-tools"><div class="search-wrap"><span class="search-icon">■</span><input id="inventorySearch" class="input" type="search" placeholder="Search food or barcode…" autocomplete="off" aria-label="Search inventory"></div><div class="backup-a
+class="btn btn-soft backup-btn" id="sortExpiryBtn" type="button">Soonest first</button><button class="btn btn-soft backup-btn" id="exportBackupBtn" type="button">Export backup</button><button class="btn btn-soft backup-btn" id="importBackupBtn"
+type="button">Import backup</button><input id="importBackupFile" type="file" accept="application/json,.json" hidden></div></div>
+<div class="filter-row"><button class="filter active" data-zone="All">Everything</button><button class="filter" data-zone="Fridge">Fridge</button><button class="filter" data-zone="Freezer">Freezer</button><button class="filter" data-zone="Pantry">Pantry</bu
+<div class="inventory-list" id="inventoryList"></div>
+</section>
+<section class="view" id="view-shopalerts" aria-label="Alerts and shopping">
+<div class="card alerts-card"><div class="section-head"><div><div class="section-title">A little heads-up</div><div class="section-sub" id="alertsSub">Only the things worth your attention.</div></div></div><div class="alerts-list" id="alertsList"></div><div
+class="muted-note">Alerts are based on the expiry dates and quantities saved in your inventory. This prototype updates while the app is open; it does not send background push notifications.</div></div>
+<div class="card"><div class="section-head"><div><div class="section-title">Shopping list</div><div class="section-sub">Add what you need. Tick it off when you shop.</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><butto
+class="btn btn-soft btn-small" id="clearCompletedBtn" type="button">Clear done</button><button class="btn btn-soft btn-small" id="addLowBtn" type="button">■ Add low stock</button></div></div>
+<form class="shop-form" id="shopForm"><div class="field"><label for="shopName">Item</label><input id="shopName" class="input" placeholder="Add to your list…" required></div><div class="field"><label for="shopZone">Storage</label><select id="shopZone"
+class="select"><option>Fridge</option><option>Freezer</option><option>Pantry</option></select></div><button class="btn btn-primary" type="submit">Add</button></form>
+<div class="quick-pills" id="quickShopPills"><button class="quick-pill" data-name="Milk" data-zone="Fridge">■ Milk</button><button class="quick-pill" data-name="Eggs" data-zone="Fridge">■ Eggs</button><button class="quick-pill" data-name="Bread"
+data-zone="Pantry">■ Bread</button><button class="quick-pill" data-name="Bananas" data-zone="Pantry">■ Bananas</button></div><div class="shopping-list" id="shoppingList" style="margin-top:12px"></div>
+</div>
+<section class="feature-card" aria-label="Do I need to buy this"><div class="feature-head"><div><div class="feature-title">Do I actually need to buy this?</div><div class="feature-copy">Check your inventory before adding another item to the cart.</div></div
+class="feature-chip">Shop smarter</span></div><form id="buyCheckForm" class="scan-row"><input id="buyCheckInput" class="input" placeholder="Search for a grocery…" autocomplete="off"><button class="btn btn-primary" type="submit">Check</button></form><div
+id="buyCheckResult" class="feature-copy" aria-live="polite" style="margin-top:9px">Search your fridge, freezer and pantry first.</div></section>
+<div class="card" id="dealsCard"><div class="section-head"><div><div class="section-title">Check grocery deals</div><div class="section-sub">Flyer searches for things you need or are running low on.</div></div></div><div class="deal-list" id="dealList"></di
+class="muted-note">Opens Flipp to check current local flyers. StockBlock does not automatically detect sale prices or send sale notifications in this prototype.</div></div>
+<details class="card feedback-details"><summary><span class="section-title">Share feedback</span><span class="section-sub">Help improve StockBlock</span></summary><form id="feedbackForm"><div class="field"><label>Your rating</label><div class="feedback-star
+id="feedbackStars" role="group" aria-label="Rate StockBlock from one to five stars"><button class="star-btn" type="button" data-rating="1" aria-label="1 star">★</button><button class="star-btn" type="button" data-rating="2" aria-label="2 stars">★</button>
+class="star-btn" type="button" data-rating="3" aria-label="3 stars">★</button><button class="star-btn" type="button" data-rating="4" aria-label="4 stars">★</button><button class="star-btn" type="button" data-rating="5" aria-label="5 stars">★</button></di
+class="muted-note" id="ratingHint">Tap a star to rate your experience.</div></div><div class="field" style="margin-top:13px"><label for="feedbackComment">Anything you'd like us to know? (optional)</label><textarea id="feedbackComment" class="feedback-text
+like to see next…"></textarea></div><button class="btn btn-primary" type="submit" style="width:100%;margin-top:13px">Send feedback ■</button><div class="muted-note" id="feedbackStatus" aria-live="polite">Your feedback is submitted securely in the backgrou
+</section>
+<section class="view" id="view-insights" aria-label="Food savings and household insights">
+<div class="card"><div class="eyebrow">YOUR HOUSEHOLD FOOD HABITS</div><div class="hero-title">Waste less. Learn what works.</div><div class="hero-copy">A personal picture of what you rescue, use quickly and tend to buy again.</div></div>
+<div class="feature-stack">
+<section class="feature-card"><div class="feature-head"><div><div class="feature-title">Food Waste Savings Tracker</div><div class="feature-copy">An estimate of the value of inventory items you mark as used before their best-before date.</div></div><span
+class="feature-chip">Estimated</span></div><div class="metric-grid"><div class="metric-box"><div class="metric-value" id="savedValue">$0.00</div><div class="metric-label">Estimated food value used</div></div><div class="metric-box"><div class="metric-valu
+id="rescuedCount">0</div><div class="metric-label">Items used before date</div></div><div class="metric-box"><div class="metric-value" id="usedCount">0</div><div class="metric-label">Items marked used</div></div><div class="metric-box"><div class="metric-
+id="wasteRiskCount">0</div><div class="metric-label">Items at risk now</div></div></div><div class="notice-line">This is an estimate based on prices you enter and usage you record. It is not a verified measure of money saved or food that would otherwise
+have been wasted.</div></section>
+<section class="feature-card"><div class="feature-head"><div><div class="feature-title">Household consumption insights</div><div class="feature-copy">See what gets used most often and what may be worth buying less of.</div></div></div><div id="consumption
+class="feature-list"></div></section>
+<section class="feature-card"><div class="feature-head"><div><div class="feature-title">Fridge freshness forecast</div><div class="feature-copy">Uses your recorded “Used” actions to estimate how quickly you go through items. Needs a few usage records
+to become useful.</div></div></div><div id="freshnessForecast" class="feature-list"></div><div class="notice-line">Forecasts are learning estimates, not food-safety assessments. Always follow package instructions and safe food-handling guidance.</div></se
+<section class="feature-card"><div class="feature-head"><div><div class="feature-title">Buy now or wait?</div><div class="feature-copy">Compare a price you enter today with your own recorded price history.</div></div></div><div id="priceInsights"
+class="feature-list"></div><div class="notice-line">No live retailer prices are fetched. StockBlock can only compare prices you have recorded.</div></section>
+<section class="feature-card"><div class="feature-head"><div><div class="feature-title">Smart Product Memory</div><div class="feature-copy">StockBlock remembers product details between entries, so repeat additions can be faster and more consistent.</div><
+class="feature-chip">Automatic</span></div><div id="productMemorySummary" class="feature-copy"></div></section>
+<section class="feature-card"><div class="feature-head"><div><div class="feature-title">Household sharing</div><div class="feature-copy">Move the household inventory between devices with a backup file.</div></div></div><div class="feature-actions"><button
+class="btn btn-primary btn-small" id="shareHouseholdBtn" type="button">Create household share file</button><button class="btn btn-soft btn-small" id="copyHouseholdCodeBtn" type="button">Copy share code</button></div><textarea class="feature-textarea"
+id="householdCodeInput" placeholder="Paste a StockBlock share code from another device…" style="margin-top:10px"></textarea><div class="feature-actions"><button class="btn btn-soft btn-small" id="restoreHouseholdCodeBtn" type="button">Restore share
+code</button></div><div id="householdShareStatus" class="notice-line">This is a manual handoff, not automatic multi-device sync. For live shared access, StockBlock needs a secure cloud account and backend.</div></section>
+</div>
+</section>
 </main>
-
-<div class="toast" id="toast" role="status">
-  <span id="toastText"></span>
-  <button class="undo" id="undoBtn" type="button">Undo</button>
-</div>
-
-<div class="dialog-backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-  <div class="dialog">
-    <h2 id="editTitle">Edit food</h2>
-    <form id="editForm">
-      <div class="field">
-        <label for="editName">FOOD NAME</label>
-        <input id="editName" maxlength="60" required>
-      </div>
-      <div class="field">
-        <label for="editDate">BEST BEFORE</label>
-        <input id="editDate" type="date" required>
-      </div>
-      <div class="dialog-actions">
-        <button class="secondary" id="cancelEdit" type="button">Cancel</button>
-        <button class="primary" type="submit">Save changes</button>
-      </div>
-    </form>
-  </div>
-</div>
-
+<nav class="dock"><button class="dock-btn active" data-tab="inventory" id="dock-inventory">■ &nbsp; Use First</button><button class="dock-btn" data-tab="shopalerts" id="dock-shopalerts">■ &nbsp; Shop <span class="badge-count hidden" id="alertBadge">0</span></
+class="dock-btn" data-tab="insights" id="dock-insights">■ &nbsp; Insights</button></nav>
+<div class="modal-backdrop" id="itemModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle"><div class="modal"><div class="modal-head"><div><div class="modal-title" id="itemModalTitle">Add to your inventory</div><div class="modal-sub"
+id="itemModalSub">Confirm the item, where it belongs and how much you have.</div></div><button class="close-btn" id="closeItemModal" type="button">✕</button></div>
+<div class="field"><label for="itemName">Item name</label><input id="itemName" class="input" placeholder="e.g. Greek yogurt"></div>
+<div class="field"><label>Quick date</label><div class="expiry-shortcuts"><button class="expiry-chip" type="button" data-expiry-days="3">3 days</button><button class="expiry-chip" type="button" data-expiry-days="7">1 week</button><button class="expiry-chip"
+type="button" data-expiry-days="14">2 weeks</button><button class="expiry-chip" type="button" data-expiry-days="30">1 month</button><button class="expiry-chip" type="button" data-expiry-clear="true">Clear</button></div></div><div class="modal-grid"><div
+class="field"><label for="itemZone">Storage location</label><select id="itemZone" class="select"><option>Fridge</option><option>Freezer</option><option>Pantry</option></select></div><div class="field"><label for="itemExpiry">Best before / expiry
+(optional)</label><input id="itemExpiry" class="input" type="date"></div></div>
+<div class="modal-grid"><div class="field"><label>Quantity</label><div class="qty-row"><div class="qty-picker"><button id="qtyMinus" type="button" aria-label="Decrease quantity">−</button><span id="qtyValue">1</span><button id="qtyPlus" type="button"
+aria-label="Increase quantity">■</button></div><select id="itemUnit" class="select" aria-label="Quantity unit"><option value="items">items</option><option value="packs">packs</option><option value="bottles">bottles</option><option value="cartons">cartons<
+value="bags">bags</option><option value="boxes">boxes</option><option value="tubs">tubs</option><option value="cans">cans</option><option value="jars">jars</option><option value="containers">containers</option></select></div></div><div class="field thresh
+for="itemLowAt">Low-stock reminder at or below</label><input id="itemLowAt" class="input" type="number" min="0" max="999" step="1" value="1"><div class="muted-note">Set to 0 to turn this reminder off.</div></div><div class="field"><details class="optional
+tracking (optional)</summary><label for="itemPrice">Last paid</label><input id="itemPrice" class="input" type="number" min="0" step="0.01" placeholder="$ 0.00"></details></div></div>
+<div class="status-note" id="itemMatchNote">You can change these details at any time.</div><div class="modal-actions"><button class="btn btn-soft" id="cancelItemModal" type="button">Cancel</button><button class="btn btn-primary" id="saveItemModal"
+type="button">Save to inventory</button></div>
+</div></div>
 <script>
-(() => {
+(()=>{
 'use strict';
-
-const KEY = 'stockblock_mvp_inventory_v1';
-const $ = id => document.getElementById(id);
-
-let items = [];
-let editingId = null;
-let undoItem = null;
-let toastTimer = null;
-
-try {
-  const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
-  items = Array.isArray(saved)
-    ? saved.filter(x => x && typeof x.name === 'string' && x.date && x.id)
-    : [];
-} catch {
-  items = [];
-}
-
-const dateOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const today = () => dateOnly(new Date());
-
-const dateKey = d => {
-  const x = dateOnly(d);
-  return x.getFullYear() + '-' +
-    String(x.getMonth() + 1).padStart(2, '0') + '-' +
-    String(x.getDate()).padStart(2, '0');
+const FEEDBACK_ENDPOINT='https://formsubmit.co/ajax/nparkerdesigner@gmail.com';
+const PROFILE_ID_KEY='stockblock_profile_id_v1';
+let PROFILE_ID=localStorage.getItem(PROFILE_ID_KEY);
+if(!PROFILE_ID){PROFILE_ID=(window.crypto?.randomUUID?.()||('profile-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem(PROFILE_ID_KEY,PROFILE_ID)}
+const KEY='stockblock_household_v5_'+PROFILE_ID;
+const LEGACY_KEY='stockblock_household_v5';
+const $=id=>document.getElementById(id);
+const DEFAULT={zone:'All',inventory:[],shopping:[],temperatures:{fridge:'',freezer:''},useLog:[],priceHistory:[],productMemory:{}};
+const CATALOG={
+'0067000107467':{name:'Coke Zero',zone:'Fridge'},'067000107467':{name:'Coke Zero',zone:'Fridge'},
+'030000010506':{name:'Quaker Oats',zone:'Pantry'},'055742351238':{name:'Greek Yogurt',zone:'Fridge'},
+'068113108421':{name:'2% Milk',zone:'Fridge'},'060383882104':{name:'Chicken Breast',zone:'Freezer'},
+'059749941201':{name:'Jasmine Rice',zone:'Pantry'},'062891512345':{name:'Large Eggs',zone:'Fridge'}
 };
-
-const parseDate = s => {
-  const [y, m, d] = s.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-
-const daysUntil = s =>
-  Math.round((dateOnly(parseDate(s)) - today()) / 86400000);
-
-const escapeHtml = s =>
-  String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-
-const save = () =>
-  localStorage.setItem(KEY, JSON.stringify(items));
-
-const sorted = () =>
-  [...items].sort((a, b) =>
-    a.date.localeCompare(b.date) || a.name.localeCompare(b.name)
-  );
-
-const prettyDate = s =>
-  parseDate(s).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric'
-  });
-
-const plural = n => n + ' item' + (n === 1 ? '' : 's');
-
-function render() {
-  const ordered = sorted();
-
-  $('itemCount').textContent = plural(items.length);
-
-  const urgent = ordered.filter(x => daysUntil(x.date) <= 3).length;
-
-  $('summaryCopy').textContent = items.length
-    ? (urgent
-        ? urgent + ' need attention in the next 3 days.'
-        : 'Nothing urgent. Your food is looking good.')
-    : 'Add food to see what needs using first.';
-
-  renderChart();
-
-  if (!ordered.length) {
-    $('itemList').innerHTML =
-      '<div class="empty"><strong>Your list is clear.</strong>' +
-      'Add something you bought and StockBlock will keep the soonest date at the top.</div>';
-    return;
-  }
-
-  $('itemList').innerHTML = ordered.map(item => {
-    const days = daysUntil(item.date);
-    const cls = days < 0 ? 'expired' : days <= 3 ? 'soon' : '';
-
-    const dateLabel = days < 0
-      ? 'PAST'
-      : days === 0
-        ? 'TODAY'
-        : days === 1
-          ? '1 DAY'
-          : days + ' DAYS';
-
-    const status = days < 0
-      ? 'Past its best-before date'
-      : days === 0
-        ? 'Best before today'
-        : days === 1
-          ? 'Use within one day'
-          : days <= 3
-            ? 'Use soon'
-            : 'Best before ' + prettyDate(item.date);
-
-    return `
-      <article class="food-item ${cls}">
-        <div class="date-mark">
-          <strong>${days < 0 ? Math.abs(days) : days}</strong>
-          <span>${dateLabel}</span>
-        </div>
-
-        <div class="food-info">
-          <div class="food-name">${escapeHtml(item.name)}</div>
-          <div class="food-meta">Best before ${prettyDate(item.date)}</div>
-          <div class="food-status">${status}</div>
-        </div>
-
-        <div class="item-actions">
-          <button class="used-btn" data-used="${item.id}" type="button">Used</button>
-          <button class="more-btn" data-edit="${item.id}" type="button"
-            aria-label="Edit ${escapeHtml(item.name)}">···</button>
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-function renderChart() {
-  const start = today();
-
-  const counts = Array.from({length: 7}, (_, i) =>
-    items.filter(x => daysUntil(x.date) === i).length
-  );
-
-  const max = Math.max(1, ...counts);
-
-  $('expiryChart').innerHTML = counts.map((n, i) => {
-    const d = new Date(start);
-    d.setDate(d.getDate() + i);
-
-    const label = i === 0
-      ? 'Today'
-      : d.toLocaleDateString(undefined, {weekday: 'short'});
-
-    const height = n ? Math.max(9, Math.round(n / max * 55)) : 0;
-
-    return `
-      <div class="day-col">
-        <div class="bar-track">
-          <div class="bar ${i === 0 ? 'today' : ''}" style="height:${height}px"></div>
-        </div>
-        <span class="day-label ${i === 0 ? 'today' : ''}">${label}</span>
-      </div>
-    `;
-  }).join('');
-
-  const total = counts.reduce((a, b) => a + b, 0);
-
-  $('expiryChart').setAttribute(
-    'aria-label',
-    total + ' items reach their best-before date in the next seven days'
-  );
-}
-
-function showToast(message, undo = false) {
-  clearTimeout(toastTimer);
-
-  $('toastText').textContent = message;
-  $('undoBtn').hidden = !undo;
-  $('toast').classList.add('show');
-
-  toastTimer = setTimeout(() => {
-    $('toast').classList.remove('show');
-  }, undo ? 5000 : 2300);
-}
-
-function defaultDate(days) {
-  const d = today();
-  d.setDate(d.getDate() + days);
-  return dateKey(d);
-}
-
-function addItem(name, date) {
-  items.push({
-    id: crypto.randomUUID
-      ? crypto.randomUUID()
-      : String(Date.now()) + Math.random(),
-    name: name.trim(),
-    date
-  });
-
-  save();
-  render();
-
-  $('foodName').value = '';
-  $('foodDate').value = defaultDate(7);
-  $('foodName').focus();
-
-  showToast('Added to your list');
-}
-
-$('foodDate').value = defaultDate(7);
-
-$('addForm').addEventListener('submit', e => {
-  e.preventDefault();
-
-  const name = $('foodName').value.trim();
-  const date = $('foodDate').value;
-
-  if (!name || !date) return;
-
-  if (date < dateKey(today())) {
-    showToast('Choose today or a future date');
-    return;
-  }
-
-  addItem(name, date);
-});
-
-document.querySelectorAll('[data-days]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-days]').forEach(b =>
-      b.classList.remove('selected')
-    );
-
-    btn.classList.add('selected');
-    $('foodDate').value = defaultDate(Number(btn.dataset.days));
-  });
-});
-
-$('itemList').addEventListener('click', e => {
-  const used = e.target.closest('[data-used]');
-  const edit = e.target.closest('[data-edit]');
-
-  if (used) {
-    const i = items.findIndex(x => x.id === used.dataset.used);
-    if (i < 0) return;
-
-    undoItem = items.splice(i, 1)[0];
-    save();
-    render();
-    showToast('Marked as used', true);
-  }
-
-  if (edit) {
-    const item = items.find(x => x.id === edit.dataset.edit);
-    if (!item) return;
-
-    editingId = item.id;
-    $('editName').value = item.name;
-    $('editDate').value = item.date;
-    $('editBackdrop').classList.add('open');
-    $('editName').focus();
-  }
-});
-
-$('undoBtn').addEventListener('click', () => {
-  if (!undoItem) return;
-
-  items.push(undoItem);
-  undoItem = null;
-
-  save();
-  render();
-  $('toast').classList.remove('show');
-});
-
-$('editForm').addEventListener('submit', e => {
-  e.preventDefault();
-
-  const item = items.find(x => x.id === editingId);
-  if (!item) return;
-
-  const date = $('editDate').value;
-
-  if (date < dateKey(today())) {
-    showToast('Choose today or a future date');
-    return;
-  }
-
-  item.name = $('editName').value.trim();
-  item.date = date;
-
-  save();
-  render();
-  closeEdit();
-  showToast('Changes saved');
-});
-
-function closeEdit() {
-  $('editBackdrop').classList.remove('open');
-  editingId = null;
-}
-
-$('cancelEdit').addEventListener('click', closeEdit);
-
-$('editBackdrop').addEventListener('click', e => {
-  if (e.target === $('editBackdrop')) closeEdit();
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeEdit();
-});
-
-window.addEventListener('storage', e => {
-  if (e.key === KEY) {
-    try {
-      items = JSON.parse(e.newValue || '[]');
-    } catch {
-      items = [];
-    }
-    render();
-  }
-});
-
-render();
-
+let state=loadState(),modalQty=1,editingId=null,toastTimer=null,zxingReader=null,zxingControls=null,scannerStarting=false,scanLocked=false,sortSoonest=true,feedbackRating=0,inventoryMode='all';
+function loadState(){try{let old=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY)||localStorage.getItem('stockblock_mvp_v4')||'null');if(!old){const savedInventory=JSON.parse(localStorage.getItem('stockblock_inventory_v3')||'null');const
+savedShopping=JSON.parse(localStorage.getItem('stockblock_shopping_v3')||'null');if(Array.isArray(savedInventory)||Array.isArray(savedShopping)){old={zone:'All',inventory:(savedInventory||[]).map(i=>({...i,expiryDate:i.expiryDate||i.date||'',lastPaid:i.la
+structuredClone(DEFAULT);if(!localStorage.getItem(KEY)){try{localStorage.setItem(KEY,JSON.stringify(old))}catch(e){}}const inventory=(old.inventory||[]).map(i=>({...i,expiryDate:i.expiryDate||i.date||(Number(i.days)>0?dateAfter(Number(i.days)):''),qty:Mat
+structuredClone(DEFAULT)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('Could not save StockBlock data',e)}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateAfter(days){const d=new Date();d.setDate(d.getDate()+days);return localDate(d)}
+function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function daysUntil(value){if(!value)return null;const now=new Date();now.setHours(0,0,0,0);const d=new Date(value+'T00:00:00');return Math.round((d-now)/86400000)}
+function prettyDate(value){if(!value)return 'No date set';return new Date(value+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function catalog(code){if(CATALOG[code])return CATALOG[code];const stripped=code.replace(/^0+/,'');for(const k of Object.keys(CATALOG))if(k.replace(/^0+/,'')===stripped)return{...CATALOG[k]};return null}
+async function lookupBarcode(code){const digits=String(code).replace(/\D/g,'');if(digits.length<6||digits.length>14)return null;const candidates=[digits];if(digits.length===12)candidates.push('0'+digits);if(digits.length===13&&digits.startsWith('0'))candidate
+candidate of candidates){try{const response=await fetch('https://world.openfoodfacts.org/api/v0/product/'+encodeURIComponent(candidate)+'.json');if(!response.ok)continue;const data=await response.json();if(data.status===1&&data.product){const p=data.produ
+name=(p.product_name_en||p.product_name||p.generic_name||'').trim();if(name)return{name,code:digits}}}catch(e){}}return null}
+function openItemModal(query='',zone='Fridge',code=''){editingId=null;modalQty=1;const remembered=state.productMemory[normName(query)]||{};$('itemModalTitle').textContent='Add to your inventory';$('itemModalSub').textContent='Confirm the item, where it belong
+function editItem(id){const item=state.inventory.find(x=>x.id===id);if(!item)return;editingId=id;modalQty=item.qty;$('itemModalTitle').textContent='Update inventory item';$('itemModalSub').textContent='Adjust its location, quantity, expiry date or last paid p
+function closeItemModal(){$('itemModalBackdrop').classList.remove('open');editingId=null;if($('lookupInput'))$('lookupInput').focus()}
+async function submitLookup(query,zone){const q=String(query||'').trim();if(!q){toast('Enter a barcode or product name');return}const hit=catalog(q);if(hit){openItemModal(hit.name,zone||hit.zone,q);return}if(/^\d+$/.test(q)){$('scanStatus').textContent='Looki
+remote=await lookupBarcode(q);if(remote){openItemModal(remote.name,zone||'Fridge',remote.code);$('scanStatus').textContent='Product found. Confirm its storage location and details.'}else{openItemModal('',zone||'Fridge',q);$('itemName').value='';$('itemNam
+function saveItem(){const name=$('itemName').value.trim(),zone=$('itemZone').value,unit=$('itemUnit').value,expiryDate=$('itemExpiry').value,code=$('itemName').dataset.barcode||'',price=$('itemPrice').value===''?null:Number($('itemPrice').value),lowAt=Math.ma
+item=state.inventory.find(x=>x.id===editingId);if(item){item.name=name;item.zone=zone;item.unit=unit;item.expiryDate=expiryDate;item.qty=modalQty;item.lowAt=lowAt;item.code=code||item.code||'';item.lastPaid=Number.isFinite(price)?price:null}}else{const
+existing=state.inventory.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.zone===zone);if(existing){existing.qty+=modalQty;existing.purchasedQty=(Number(existing.purchasedQty)||Number(existing.qty)-modalQty)+modalQty;existing.unit=unit;existing.lowAt=
+memory=state.productMemory[normName(name)]||{};state.productMemory[normName(name)]={...memory,name,zone,unit,lowAt,lastPaid:Number.isFinite(price)&&price>0?price:(memory.lastPrice||null)};if(price!==null&&Number.isFinite(price)&&price>0)recordPrice(name,p
+function expiryState(item){const days=daysUntil(item.expiryDate);if(days===null)return{label:'Date not set',className:'pill low',days:null};if(days<0)return{label:'Past date',className:'pill expired',days};if(days===0)return{label:'Expires today',className:'p
+function lowStock(item){const threshold=item.lowAt===undefined?1:Math.max(0,Number(item.lowAt)||0);return threshold>0&&Number(item.qty)<=threshold}
+function expiring(item){const d=daysUntil(item.expiryDate);return Number(item.qty)>0&&d!==null&&d<=3}
+function getAlerts(){const result=[];state.inventory.forEach(item=>{const d=daysUntil(item.expiryDate);if(Number(item.qty)>0&&d!==null&&d<=3)result.push({id:item.id,name:item.name,zone:item.zone,kind:d<0?'expired':'expiring',label:d<0?'Past best-before date':
+result}
+function renderExpiryChart(){const root=$('expiryChart');if(!root)return;const today=new Date();today.setHours(0,0,0,0);const counts=Array.from({length:7},(_,offset)=>state.inventory.filter(item=>{const d=daysUntil(item.expiryDate);return d===offset&&Number(i
+total=counts.reduce((a,b)=>a+b,0);const max=Math.max(1,...counts);$('expiryChartTotal').textContent=total+' due';$('expiryChartSummary').textContent=total?total+' item'+(total===1?'':'s')+' reach their best-before date in the next 7 days.':'No dated items
+d=new Date(today);d.setDate(d.getDate()+i);const label=i===0?'Today':d.toLocaleDateString(undefined,{weekday:'short'});const height=n?Math.max(8,Math.round(n/max*48)):0;return `<div class="chart-day"><div class="chart-track"><div class="chart-bar ${i===0?
+const RECIPE_LIBRARY=[
+{name:'Egg & veggie scramble',groups:[['egg','eggs'],['cheese','spinach','mushroom','tomato','pepper','onion']],base:['eggs'],steps:['Whisk the eggs with a little salt and pepper.','Cook any vegetables you have in a lightly oiled pan.','Add the eggs, gently
+{name:'Quick fried rice',groups:[['rice'],['egg','eggs','chicken','peas','carrot','green onion']],base:['cooked rice'],steps:['Use cold cooked rice if you have it.','Cook chopped vegetables and any chicken until hot.','Add rice and a splash of soy sauce; sti
+{name:'Easy pasta bowl',groups:[['pasta','spaghetti','macaroni'],['tomato','pasta sauce','marinara','spinach','cheese','chicken','mushroom']],base:['pasta','tomato or pasta sauce'],steps:['Boil pasta according to the package.','Warm tomato or pasta sauce and
+{name:'Chicken & rice bowl',groups:[['chicken'],['rice'],['broccoli','pepper','carrot','onion','spinach']],base:['rice'],steps:['Cook rice if you do not already have some prepared.','Cook chicken thoroughly in a pan with seasoning.','Add vegetables and cook
+{name:'Yogurt berry smoothie',groups:[['yogurt'],['banana','berries','strawberry','blueberry'],['milk']],base:['yogurt'],steps:['Add yogurt, fruit and a splash of milk to a blender.','Blend until smooth, adding more milk to thin if needed.','Use soft ripe fr
+{name:'Loaded baked potato',groups:[['potato','potatoes'],['cheese','broccoli','sour cream','yogurt','green onion','bacon']],base:['potatoes'],steps:['Bake or microwave potatoes until tender.','Top with any available cheese, vegetables or yogurt/sour cream.'
+];
+function recipeMatch(item,terms){const name=String(item.name||'').toLowerCase();return terms.some(t=>name.includes(t))}
+function recipeSuggestions(){const stocked=state.inventory.filter(i=>Number(i.qty)>0);return RECIPE_LIBRARY.map(recipe=>{const matches=[];recipe.groups.forEach(group=>{const found=stocked.filter(item=>recipeMatch(item,group));if(found.length)matches.push(...f
+unique=[...new Map(matches.map(i=>[i.id,i])).values()];const groupsHit=recipe.groups.filter(group=>stocked.some(item=>recipeMatch(item,group))).length;const urgent=unique.reduce((sum,item)=>{const d=daysUntil(item.expiryDate);return sum+(d===null?0:d<=3?4
+function renderRecipes(){const root=$('recipeIdeas');if(!root)return;const ideas=recipeSuggestions();if(!state.inventory.length){root.innerHTML='<div class="recipe-empty">Scan or add a few groceries and StockBlock will suggest simple ways to use them.</div>';
+names=recipe.matches.map(i=>i.name);const urgent=recipe.matches.filter(i=>{const d=daysUntil(i.expiryDate);return d!==null&&d<=3}).map(i=>i.name);const title=urgent.length?'Prioritizes: '+urgent.join(', '):'Uses: '+names.join(', ');const missing=recipe.ba
+`<article class="recipe-card"><div class="recipe-top"><div class="recipe-name">${esc(recipe.name)}</div><span class="recipe-fit">${recipe.matches.length} ingredient${recipe.matches.length===1?'':'s'} on hand</span></div><div class="recipe-meta">${esc(titl
+class="btn btn-soft btn-small" type="button" data-recipe-missing="${esc(missing.join('|'))}">Add missing ingredients</button>`:''}</article>`}).join('')}
+function renderInventory(){renderExpiryChart();renderRecipes();renderRescue();document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.zone===state.zone));let items=state.zone==='All'?state.inventory.slice():state.inventory.filter
+search=($('inventorySearch')?.value||'').trim().toLowerCase();if(search)items=items.filter(i=>i.name.toLowerCase().includes(search)||String(i.code||'').includes(search));if(inventoryMode==='expiring')items=items.filter(expiring);if(inventoryMode==='low')i
+0;const da=daysUntil(a.expiryDate),db=daysUntil(b.expiryDate);return (da===null?9999:da)-(db===null?9999:db)});$('totalCount').textContent=state.inventory.length;$('expiringCount').textContent=state.inventory.filter(expiring).length;$('lowCount').textCont
+status=expiryState(item);return `<article class="item-card"><div class="item-main"><div class="item-name">${esc(item.name)} <span class="${status.className}">${esc(status.label)}</span></div><div class="item-meta">${esc(item.zone)} · ${Number(item.qty)} $
+· Last paid $${Number(item.lastPaid).toFixed(2)}`:''}${item.code?` · Barcode ${esc(item.code)}`:''}</div><button class="small-link" type="button" data-edit="${esc(item.id)}" style="border:0;background:none;padding:5px 0 0">Edit item details</button></div>
+function renderAlerts(){const alerts=getAlerts();$('alertsSub').textContent=alerts.length?`${alerts.length} useful reminder${alerts.length===1?'':'s'} from your inventory.`:'Nothing needs your attention right now.';$('alertsList').innerHTML=alerts.length?aler
+class="item-actions"><button class="btn btn-soft btn-small" type="button" data-restock="${esc(a.id)}">Add to list</button><a class="btn btn-soft btn-small" href="${esc(flippUrl(a.name))}" target="_blank" rel="noopener noreferrer">Check flyer ■</a></div>`:
+class="btn btn-soft btn-small" type="button" data-used="${esc(a.id)}">Used 1</button>`}</article>`).join(''):'<div class="empty">You’re all caught up. StockBlock will surface an item when its expiry date is close or its quantity is low.</div>';updateBadge
+function updateBadge(){const n=getAlerts().length;$('alertBadge').textContent=n;$('alertBadge').classList.toggle('hidden',!n)}
+function addShopping(name,zone){const n=String(name||'').trim();if(!n)return;if(state.shopping.some(s=>!s.done&&s.name.toLowerCase()===n.toLowerCase())){toast('Already on your shopping list');return}state.shopping.unshift({id:'shop-'+Date.now()+'-'+Math.rando
+function normName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function inventoryMatches(query){const q=normName(query);if(!q)return[];const aliases={'milk':['2% milk','skim milk','whole milk','oat milk'],'eggs':['large eggs','egg'],'bread':['whole wheat bread','white bread','bagels'],'chicken':['chicken breast','chicken
+terms=[q,...(aliases[q]||[])].map(normName);return state.inventory.filter(i=>Number(i.qty)>0&&terms.some(t=>normName(i.name).includes(t)||t.includes(normName(i.name))))}
+function recordUse(item){const before=Number(item.qty)||0;const d=daysUntil(item.expiryDate);const unitPrice=Number(item.lastPaid)>0?Number(item.lastPaid)/Math.max(1,Number(item.purchasedQty)||before||1):0;state.useLog.unshift({id:'use-'+Date.now()+'-'+Math.r
+Date().toISOString(),beforeExpiry:d!==null&&d>=0,value:unitPrice,zone:item.zone});state.useLog=state.useLog.slice(0,1000);item.lastUsedAt=new Date().toISOString();item.qty=Math.max(0,before-1);const memory=state.productMemory[normName(item.name)]||{};memo
+function recordPrice(name,price){if(!Number.isFinite(price)||price<=0)return;state.priceHistory.unshift({name,date:new Date().toISOString(),price});state.priceHistory=state.priceHistory.slice(0,500);const key=normName(name),memory=state.productMemory[key]||{n
+Date().toISOString();state.productMemory[key]=memory}
+function renderRescue(){const urgent=state.inventory.filter(i=>Number(i.qty)>0&&daysUntil(i.expiryDate)!==null&&daysUntil(i.expiryDate)<=5).sort((a,b)=>daysUntil(a.expiryDate)-daysUntil(b.expiryDate));const root=$('rescueSummary');if(!root)return;root.innerHT
+function buildRescuePlan(){const urgent=state.inventory.filter(i=>Number(i.qty)>0&&daysUntil(i.expiryDate)!==null&&daysUntil(i.expiryDate)<=7).sort((a,b)=>daysUntil(a.expiryDate)-daysUntil(b.expiryDate));const ideas=recipeSuggestions();const root=$('rescuePla
+priority=urgent.slice(0,3).map(i=>i.name);const idea=ideas[0];root.innerHTML=`<div class="feature-row"><div><strong>Start with: ${esc(priority.join(', ')||'your available ingredients')}</strong><small>${idea?'Suggested meal: '+esc(idea.name):'Add a few mo
+function renderLeftoverIdeas(){const text=$('leftoverInput').value.trim();const root=$('leftoverResults');if(!text){root.innerHTML='<div class="feature-copy">Enter one or more leftovers first.</div>';return}const terms=text.split(/[,;\n]+/).map(normName).filt
+matched=RECIPE_LIBRARY.map(r=>({...r,hits:terms.filter(t=>r.groups.some(g=>g.some(x=>normName(x).includes(t)||t.includes(normName(x)))))})).filter(r=>r.hits.length).sort((a,b)=>b.hits.length-a.hits.length).slice(0,3);root.innerHTML=matched.length?matched.
+function renderInsights(){const logs=state.useLog||[],value=logs.reduce((n,x)=>n+(Number(x.value)||0),0),rescued=logs.filter(x=>x.beforeExpiry).length;$('savedValue').textContent='$'+value.toFixed(2);$('rescuedCount').textContent=rescued;$('usedCount').textCo
+counts={};logs.forEach(x=>{const k=normName(x.name);counts[k]=counts[k]||{name:x.name,count:0,dates:[]};counts[k].count++;counts[k].dates.push(new Date(x.date).getTime())});const ranked=Object.values(counts).sort((a,b)=>b.count-a.count).slice(0,5);$('cons
+forecasts=state.inventory.filter(i=>Number(i.qty)>0).map(i=>{const dates=logs.filter(x=>normName(x.name)===normName(i.name)).map(x=>new Date(x.date).getTime()).sort((a,b)=>a-b);let interval=null;if(dates.length>=2){const gaps=[];for(let n=1;n<dates.length
+prices=state.priceHistory||[];const grouped={};prices.forEach(x=>{const k=normName(x.name);(grouped[k]||(grouped[k]=[])).push(x)});const priceRows=Object.values(grouped).filter(a=>a.length>=2).slice(0,6);$('priceInsights').innerHTML=priceRows.length?price
+sorted=a.map(x=>Number(x.price)).filter(Number.isFinite),latest=sorted[0],avg=sorted.reduce((x,y)=>x+y,0)/sorted.length;const lower=latest<avg*.95;return `<div class="feature-row"><div><strong>${esc(a[0].name)}</strong><small>Latest $${latest.toFixed(2)}
+function householdSnapshot(){return{app:'StockBlock',version:2,exportedAt:new Date().toISOString(),inventory:state.inventory,shopping:state.shopping,temperatures:state.temperatures,useLog:state.useLog,priceHistory:state.priceHistory,productMemory:state.produc
+function shareHouseholdFile(){const blob=new Blob([JSON.stringify(householdSnapshot(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='stockblock-household-share.json';document.
+function householdCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(householdSnapshot()))))}
+function restoreHouseholdCode(){try{const raw=decodeURIComponent(escape(atob($('householdCodeInput').value.trim())));const data=JSON.parse(raw);if(data.app!=='StockBlock'||!Array.isArray(data.inventory)||!Array.isArray(data.shopping))throw new Error('That doe
+function renderShopping(){$('shoppingList').innerHTML=state.shopping.length?state.shopping.map(row=>`<article class="item-card"><div class="item-main"><div class="item-name" style="${row.done?'text-decoration:line-through;opacity:.55':''}">${esc(row.name)}</d
+function flippUrl(name){return 'https://flipp.com/search/'+encodeURIComponent(String(name||'').trim())}
+function renderDeals(){const needs=state.shopping.filter(s=>!s.done).map(s=>({name:s.name,source:'Shopping list'}));state.inventory.filter(lowStock).forEach(i=>{if(!needs.some(n=>n.name.toLowerCase()===i.name.toLowerCase()))needs.push({name:i.name,source:'Run
+function switchTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.dock-btn').forEach(v=>{v.classList.remove('active');v.setAttribute('aria-current','false')});$('view-'+tab).classList.add('active')
+if(tab==='shopalerts'){renderAlerts();renderShopping();renderDeals()}else renderInsights()}
+function renderTemperature(){const f=$('fridgeTemp').value, z=$('freezerTemp').value;state.temperatures={fridge:f,freezer:z};save();const fr=$('fridgeTempResult'),fz=$('freezerTempResult');fr.textContent=f===''?'Recommended: 0–4°C':Number(f)>=0&&Number(f)<=4?
+function exportBackup(){const backup=householdSnapshot();const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='stockblock-backup-'+localDat
+Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup downloaded')}
+function importBackup(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.shopping))throw new Error('This file is not a StockBlock backup
+function renderAll(){renderInventory();renderAlerts();renderShopping();renderDeals();renderInsights()}
+function handleScan(code){if(scanLocked)return;scanLocked=true;stopCameraScan();$('scanStatus').textContent='Barcode detected. Looking up product…';submitLookup(code,$('lookupZone').value)}
+let scannerLibraryPromise=null,html5Scanner=null,nativeStream=null,nativeDetector=null,nativeFrame=0;
+function scannerAvailable(){return !!(window.ZXingBrowser?.BrowserMultiFormatReader||window.ZXing?.BrowserMultiFormatReader||window.Html5Qrcode||('BarcodeDetector'in window))}
+function loadScript(url,check){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.async=true;script.onload=()=>check()?resolve(true):reject(new Error('Library loaded but scanner API was not found'));scrip
+Error('Could not load scanner library'));document.head.appendChild(script)})}
+async function loadScannerLibrary(){if(scannerAvailable())return true;if(scannerLibraryPromise)return scannerLibraryPromise;scannerLibraryPromise=(async()=>{const zxingUrls=[
+'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js',
+'https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js',
+'https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/index.min.js',
+'https://unpkg.com/@zxing/browser@0.2.1/umd/index.min.js',
+'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',
+'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'];for(const url of zxingUrls){try{await loadScript(url,()=>!!(window.ZXingBrowser?.BrowserMultiFormatReader||window.ZXing?.BrowserMultiFormatReader));if(scannerAvailable())return true}catch(err){conso
+htmlUrls=['https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js','https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'];for(const url of htmlUrls){try{await loadScript(url,()=>!!window.Html5Qrcode);if(window.Html5Qrcode)return
+true}catch(err){console.warn('HTML5 scanner fallback:',url,err)}}return scannerAvailable()})();try{return await scannerLibraryPromise}finally{scannerLibraryPromise=null}}
+async function startNativeDetector(){if(!('BarcodeDetector'in window))return false;const supported=await BarcodeDetector.getSupportedFormats();const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'].filter(x=>supported.includes(x));if(!for
+false;nativeDetector=new BarcodeDetector({formats});nativeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});const video=$('camVideo');video.srcObject=nativeStream
+video.play();$('scannerReader').classList.remove('active');video.style.display='block';const detect=async()=>{if(scanLocked||!nativeDetector)return;try{const codes=await nativeDetector.detect(video);if(codes.length&&codes[0].rawValue){handleScan(codes[0].
+true}
+async function startCameraScan(){if(scannerStarting||zxingControls||html5Scanner||nativeStream)return;if(!window.isSecureContext){$('scanStatus').textContent='Camera scanning needs a secure HTTPS website. Open StockBlock in Safari using its https:// address.'
+loadScannerLibrary();if(scanLocked)return;if(window.ZXingBrowser?.BrowserMultiFormatReader||window.ZXing?.BrowserMultiFormatReader){const Reader=window.ZXingBrowser?.BrowserMultiFormatReader||window.ZXing?.BrowserMultiFormatReader;zxingReader=new
+Reader();const video=$('camVideo');video.style.display='block';video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('autoplay','');video.muted=true;const controls=await zxingReader.decodeFromVideoDevice(undef
+value=result.getText();if(value)handleScan(value)}if(error&&!['NotFoundException','ChecksumException','FormatException'].includes(error.name)&&!scanLocked)console.debug('Scanner frame:',error)});if(scanLocked){controls?.stop();return}zxingControls=control
+if(window.Html5Qrcode){$('camVideo').style.display='none';$('videoBox').classList.add('scanner-active');$('scannerReader').classList.add('active');const formats=['EAN_13','EAN_8','UPC_A','UPC_E','CODE_128','CODE_39','ITF'].map(k=>window.Html5QrcodeSupport
+Html5Qrcode('scannerReader',{verbose:false,formatsToSupport:formats.length?formats:undefined});await html5Scanner.start({facingMode:'environment'},{fps:12,qrbox:{width:260,height:130},aspectRatio:1.777},decoded=>{if(decoded)handleScan(decoded)},()=>{});if
+if(await startNativeDetector()){$('scanStatus').textContent='Camera is live. Hold the barcode steady inside the frame.'}else{throw new Error('No compatible barcode engine could be loaded. Check your internet connection and refresh the page.')}$('toggleCam
+stopCameraScan();$('scanStatus').textContent=(error?.message||'The camera could not start.')+' You can still enter the barcode manually.'}finally{scannerStarting=false;$('toggleCamBtn').disabled=false;if(!zxingControls&&!html5Scanner&&!nativeStream)$('tog
+async function stopCameraScan(){scanLocked=true;try{zxingControls?.stop()}catch(e){}zxingControls=null;try{zxingReader?.reset()}catch(e){}zxingReader=null;if(html5Scanner){try{if(html5Scanner.isScanning)await html5Scanner.stop()}catch(e){}try{await
+html5Scanner.clear()}catch(e){}html5Scanner=null}$('scannerReader').classList.remove('active');$('scannerReader').innerHTML='';if(nativeFrame)cancelAnimationFrame(nativeFrame);nativeFrame=0;nativeDetector=null;if(nativeStream){nativeStream.getTracks().for
+video=$('camVideo');if(video){try{video.pause()}catch(e){}if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null}video.style.display='block'}$('videoBox').classList.remove('active','scanner-active');if($('toggleCamBtn'))
+$('lookupForm').addEventListener('submit',e=>{e.preventDefault();const value=$('lookupInput').value.trim();submitLookup(value,$('lookupZone').value)});
+$('manualAddBtn').addEventListener('click',()=>openItemModal('',$('lookupZone').value));
+$('toggleCamBtn').addEventListener('click',()=>{if(zxingControls||html5Scanner||nativeStream||scannerStarting)stopCameraScan();else startCameraScan()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCameraScan()});window.addEventListener('pagehide',stopCameraScan);
+document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{state.zone=button.dataset.zone;inventoryMode='all';save();renderInventory()}));
+$('sortExpiryBtn').addEventListener('click',()=>{sortSoonest=!sortSoonest;$('sortExpiryBtn').textContent=sortSoonest?'Soonest first':'Original order';renderInventory()});
+$('inventoryList').addEventListener('click',e=>{const use=e.target.closest('[data-use]'),edit=e.target.closest('[data-edit]'),dec=e.target.closest('[data-dec]'),inc=e.target.closest('[data-inc]'),del=e.target.closest('[data-delete]');if(use){const item=state.
+id=(dec||inc).dataset[dec?'dec':'inc'];const item=state.inventory.find(x=>x.id===id);if(item){item.qty=Math.max(0,Number(item.qty)+(dec?-1:1));save();renderAll()}return}if(del){state.inventory=state.inventory.filter(x=>x.id!==del.dataset.delete);save();re
+$('saveItemModal').addEventListener('click',saveItem);$('itemName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveItem()}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('itemModalBackdrop').classList.contains('ope
+$('alertsList').addEventListener('click',e=>{const used=e.target.closest('[data-used]'),restock=e.target.closest('[data-restock]');if(used){const item=state.inventory.find(x=>x.id===used.dataset.used);if(item){recordUse(item);save();renderAll();toast('Invento
+item=state.inventory.find(x=>x.id===restock.dataset.restock);if(item)addShopping(item.name,item.zone)}});
+$('shopForm').addEventListener('submit',e=>{e.preventDefault();const field=$('shopName');addShopping(field.value,$('shopZone').value);field.value='';field.focus()});
+$('quickShopPills').addEventListener('click',e=>{const b=e.target.closest('[data-name]');if(b)addShopping(b.dataset.name,b.dataset.zone)});
+$('addLowBtn').addEventListener('click',()=>{let count=0;state.inventory.filter(lowStock).forEach(item=>{if(!state.shopping.some(s=>!s.done&&s.name.toLowerCase()===item.name.toLowerCase())){state.shopping.unshift({id:'shop-'+Date.now()+'-'+Math.random().toStr
+$('shoppingList').addEventListener('click',e=>{const done=e.target.closest('[data-done]'),del=e.target.closest('[data-shop-delete]');if(done){const row=state.shopping.find(x=>x.id===done.dataset.done);if(!row)return;row.done=!row.done;if(row.done){const
+item=state.inventory.find(x=>x.name.toLowerCase()===row.name.toLowerCase());if(item)item.qty+=1;else state.inventory.unshift({id:'item-'+Date.now(),name:row.name,code:'',zone:row.zone,qty:1,purchasedQty:1,expiryDate:''})}save();renderAll()}if(del){state.s
+$('feedbackStars').addEventListener('click',e=>{const b=e.target.closest('[data-rating]');if(!b)return;feedbackRating=Number(b.dataset.rating);document.querySelectorAll('.star-btn').forEach(star=>{const active=Number(star.dataset.rating)<=feedbackRating;star.
+$('feedbackForm').addEventListener('submit',async e=>{e.preventDefault();if(!feedbackRating){toast('Please choose a star rating first');$('ratingHint').textContent='Please select a rating from 1 to 5 stars.';return}const form=$('feedbackForm'),button=form.que
+payload={_subject:`StockBlock feedback — ${feedbackRating}/5 stars`,_captcha:false,_template:'table',rating:`${feedbackRating}/5 stars`,comments:comment||'(No written comment)',submitted_at:new Date().toISOString(),source:'StockBlock website'};const
+response=await fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});let result={};try{result=await response.json()}catch(err){}if(!response.ok||result.success===false
+new Error(result.message||`Submission failed (${response.status})`);status.textContent='Thanks! Your feedback was submitted.';toast('Thanks — feedback sent!');form.reset();feedbackRating=0;document.querySelectorAll('.star-btn').forEach(star=>{star.classLi
+$('inventorySearch').addEventListener('input',renderInventory);$('statAll').addEventListener('click',()=>{inventoryMode='all';state.zone='All';$('inventorySearch').value='';renderInventory()});$('statExpiring').addEventListener('click',()=>{inventoryMode=inve
+before=state.shopping.length;state.shopping=state.shopping.filter(x=>!x.done);save();renderShopping();renderDeals();toast(before===state.shopping.length?'No completed items to clear':'Completed items cleared')});
+$('rescueBtn').addEventListener('click',buildRescuePlan);
+$('rescueShopBtn').addEventListener('click',()=>{const plan=$('rescuePlan');const missing=(plan.dataset.missing||'').split(',').map(x=>x.trim()).filter(Boolean);if(!missing.length){toast('No missing ingredients identified yet');return}missing.forEach(n=>addSh
+$('leftoverIdeasBtn').addEventListener('click',renderLeftoverIdeas);
+$('leftoverResults').addEventListener('click',e=>{const b=e.target.closest('[data-leftover-add]');if(!b)return;const recipe=RECIPE_LIBRARY.find(r=>r.name===b.dataset.leftoverAdd);if(recipe){const missing=recipe.base.filter(base=>!state.inventory.some(i=>Numbe
+$('recipeIdeas').addEventListener('click',e=>{const b=e.target.closest('[data-recipe-missing]');if(!b)return;b.dataset.recipeMissing.split('|').filter(Boolean).forEach(n=>addShopping(n,'Pantry'));});
+$('buyCheckForm').addEventListener('submit',e=>{e.preventDefault();const q=$('buyCheckInput').value.trim(),matches=inventoryMatches(q),root=$('buyCheckResult');if(!q){root.textContent='Enter a grocery to check.';return}if(matches.length){root.innerHTML=`<stro
+$('shareHouseholdBtn').addEventListener('click',shareHouseholdFile);
+$('restoreHouseholdCodeBtn').addEventListener('click',restoreHouseholdCode);
+$('copyHouseholdCodeBtn').addEventListener('click',()=>{const code=householdCode();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(code).then(()=>$('householdShareStatus').textContent='Share code copied. Paste it into a secure message to tran
+ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('householdShareStatus').textContent='Share code copied. This is a manual snapshot, not live sync.'}catch(e){$('householdShareS
+renderAll();
 })();
 </script>
 </body>
